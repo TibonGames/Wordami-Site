@@ -1,0 +1,66 @@
+<!doctype html>
+<!--
+  Wordami – strona główna https://wordami.app/ (PL / EN / UK / RO; treść w HTML po angielsku, tłumaczenia w home.js).
+  Struktura całej strony i publikacja: Docs/AI/WORDAMI_SITE.md.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="index, follow">
+  <title>Wordami – word game</title>
+  <meta name="description" content="Wordami – a word game by Merry Moth Games. Find words on a board of letters, level up and play online with friends. Available on Google Play.">
+  <link rel="canonical" href="https://wordami.app/">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Wordami">
+  <meta property="og:url" content="https://wordami.app/">
+  <meta property="og:title" content="Wordami – word game">
+  <meta property="og:description" content="Find words on a board of letters, level up and play online with friends.">
+  <meta property="og:image" content="https://wordami.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="/">Wordami <small>Merry Moth Games</small></a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set-lang="pl">Polski</button>
+      <button type="button" data-set-lang="en">English</button>
+      <button type="button" data-set-lang="uk">Українська</button>
+      <button type="button" data-set-lang="ro">Română</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <p class="logo" aria-hidden="true">WORDAMI</p>
+    <h1 data-i18n="headline">A word game for you and your friends</h1>
+    <p data-i18n="lead">Find words on a board of letters, level up and play online matches with friends.</p>
+  </section>
+
+  <section class="card">
+    <div class="actions">
+      <a class="btn" id="btn-play" href="https://play.google.com/store/apps/details?id=com.MerryMothGames.Wordami" data-i18n="playButton">Get it on Google Play</a>
+      <p class="muted" style="margin:0" data-i18n="androidOnly">Available for Android.</p>
+    </div>
+  </section>
+
+  <ul class="links">
+    <li><a href="/privacy/" data-i18n="privacyLink">Privacy Policy</a></li>
+    <li><a href="/delete-account/" data-i18n="deleteLink">Account deletion</a></li>
+    <li><a href="mailto:support@merrymoth.com" data-i18n="contactLink">Contact</a></li>
+  </ul>
+
+  <footer>
+    <span>Wordami · Merry Moth Games</span>
+  </footer>
+</main>
+<script src="/i18n.js"></script>
+<script src="/home.js"></script>
+</body>
+</html>

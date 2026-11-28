@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.MerryMothGames.Wordami",
+      "sha256_cert_fingerprints": [
+        "4B:DA:A2:FC:17:E5:AC:FB:DA:22:BA:DC:03:F8:D6:EA:4A:7A:E5:12:1B:5B:E9:61:DE:35:C7:5C:50:DE:ED:4F",
+        "DD:AE:3F:38:DC:ED:4B:D5:C1:80:39:50:16:3D:7F:28:24:45:1A:3D:B9:4F:13:F1:93:E2:44:22:F0:FD:C7:BF"
+      ]
+    }
+  }
+]
