@@ -1,6 +1,7 @@
 // Wordami – wspólny mini-system tłumaczeń stron wordami.app (strona główna, /i/, 404).
 // Strona w HTML ma treść angielską (dla wyszukiwarek, podglądu linków i bez JavaScriptu);
-// ten skrypt podmienia teksty elementów z atrybutem data-i18n na język z przeglądarki albo wybrany przyciskiem.
+// ten skrypt podmienia teksty elementów z atrybutem data-i18n na język: wybrany przyciskiem (zapamiętany w localStorage)
+// → język przeglądarki (pl/en/uk/ro) → angielski.
 // Użycie: WordamiI18n.init(TEXT, onChange) – TEXT = { pl: {...}, en: {...}, uk: {...}, ro: {...} }.
 "use strict";
 
@@ -16,6 +17,7 @@ window.WordamiI18n = (function () {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (SUPPORTED.includes(saved)) return saved;
     } catch (e) { /* prywatne okno / zablokowane dane strony */ }
+    // Język przeglądarki, jeśli obsługiwany; nieobsługiwany lub nieznany → angielski (decyzja właściciela 2026-11-28).
     const prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]);
     for (const p of prefs) {
       const base = String(p).toLowerCase().split("-")[0];

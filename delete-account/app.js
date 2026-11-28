@@ -87,6 +87,7 @@ const TEXT = {
 
 // ------------------------------------------------------------------ język
 
+// Język przeglądarki: polski → PL, każdy inny lub nieznany → EN (decyzja właściciela 2026-11-28).
 let lang = (navigator.language || "").toLowerCase().startsWith("pl") ? "pl" : "en";
 
 function t(key, vars) {
