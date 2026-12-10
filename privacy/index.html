@@ -1,14 +1,16 @@
 <!doctype html>
 <!--
-  Wordami – polityka prywatności (PL / EN), statyczna podstrona https://wordami.app/privacy/ (usuwanie konta: /delete-account/).
-  Źródło treści: Docs/AI/PRIVACY_POLICY_DRAFT.md. Bez JavaScriptu i bez zewnętrznych zasobów.
+  Wordami – polityka prywatności (EN / PL / UK / RO), statyczna podstrona https://wordami.app/privacy/ (usuwanie konta: /delete-account/).
+  Źródło treści: Docs/AI/PRIVACY_POLICY_DRAFT.md (historyczny). Bez zewnętrznych zasobów. privacy.js (opcjonalny) pokazuje
+  tylko sekcję w języku użytkownika: #język w adresie → wybór zapamiętany na wordami.app → język przeglądarki → EN.
+  Bez JavaScriptu widać wszystkie sekcje po kolei.
   PRZED PUBLIKACJĄ: znajdź w pliku <mark class="todo"> (żółte pola) i uzupełnij/usuń każde z nich. Szkic nie jest poradą prawną.
 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="index, follow">
   <title>Wordami – Privacy Policy / Polityka prywatności</title>
@@ -35,6 +37,10 @@
     a { color: #8cc4ff; }
     mark.todo { background: #ffe14d; color: #111; padding: 0 4px; border-radius: 4px; font-weight: 700; }
     footer { margin-top: 40px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); padding-top: 16px; }
+    /* Z JavaScriptem (privacy.js) widać tylko sekcję w wybranym języku; bez niego – wszystkie. */
+    body.js section[lang]:not(.active-lang) { display: none; }
+    body.js section[lang] { border-top: 0; margin-top: 8px; }
+    nav a[aria-current="true"] { border-color: var(--accent); }
   </style>
 </head>
 <body>
@@ -45,7 +51,7 @@
     <a href="#pl" lang="pl">Polski</a>
     <a href="#uk" lang="uk">Українська</a>
     <a href="#ro" lang="ro">Română</a>
-    <a href="/">← Back / Wróć / Назад / Înapoi</a>
+    <a href="/" id="back-link">← Back / Wróć / Назад / Înapoi</a>
   </nav>
 
   <!-- ============================================================ ENGLISH -->
@@ -238,5 +244,6 @@
     <span><a href="/">wordami.app</a> · Merry Moth Games</span>
   </footer>
 </main>
+<script src="privacy.js"></script>
 </body>
 </html>
