@@ -28,8 +28,8 @@ const HOME_TEXT = {
     lead: "Шукай слова на полі з літерами, підвищуй рівень і грай онлайн-матчі з друзями.",
     playButton: "Завантажити з Google Play",
     androidOnly: "Доступно для Android.",
-    privacyLink: "Політика конфіденційності (PL / EN)",
-    deleteLink: "Видалення акаунта (PL / EN)",
+    privacyLink: "Політика конфіденційності",
+    deleteLink: "Видалення акаунта",
     contactLink: "Контакт"
   },
   ro: {
@@ -38,8 +38,8 @@ const HOME_TEXT = {
     lead: "Găsește cuvinte pe o tablă cu litere, crește în nivel și joacă meciuri online cu prietenii.",
     playButton: "Descarcă din Google Play",
     androidOnly: "Disponibil pentru Android.",
-    privacyLink: "Politica de confidențialitate (PL / EN)",
-    deleteLink: "Ștergerea contului (PL / EN)",
+    privacyLink: "Politica de confidențialitate",
+    deleteLink: "Ștergerea contului",
     contactLink: "Contact"
   }
 };
