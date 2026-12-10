@@ -82,13 +82,93 @@ const TEXT = {
     errNetwork: "Could not reach the server. Check your connection and try again.",
     errUnknown: "An unexpected error occurred ({code}). Please try again{contact}.",
     contactSuffix: " or contact us: {email}"
+  },
+  uk: {
+    signinTitle: "Крок 1: підтвердьте, що це ваш акаунт",
+    signinText: "Увійдіть з акаунтом Google, який ви використовуєте в Google Play Іграх на телефоні з Wordami. У Wordami немає власних паролів – ігровий акаунт пов’язаний із вашим профілем Play Ігор.",
+    signinPrivacy: "Google передасть нам лише ідентифікатор вашого профілю Play Ігор у Wordami (без пароля та адреси e-mail). Токен використовується лише для одноразової перевірки й анулюється після її завершення.",
+    signinButton: "Увійти через Google",
+    confirmTitle: "Крок 2: підтвердьте видалення",
+    accountFound: "Ми знайшли акаунт Wordami, пов’язаний із профілем Play Ігор {name}.",
+    accountFoundNoName: "Ми знайшли акаунт Wordami, пов’язаний із вашим профілем Play Ігор.",
+    confirmWarning: "Цю дію неможливо скасувати.",
+    confirmWarningText: "Акаунт, прогрес, друзі та всі описані нижче дані буде остаточно видалено. Відновити акаунт буде неможливо.",
+    confirmCheckbox: "Я розумію, що видалення акаунта є остаточним і незворотним.",
+    confirmTypeLabel: "Щоб підтвердити, введіть слово ВИДАЛИТИ:",
+    confirmButton: "Видалити акаунт назавжди",
+    cancelButton: "Скасувати",
+    progressTitle: "Видалення акаунта…",
+    progressStep: "Етап {step} з {count}",
+    progressKeepOpen: "Не закривайте цю сторінку до завершення. Якщо з’єднання перерветься, видалення вже розпочато – поверніться на сторінку й повторіть кроки, щоб його завершити.",
+    doneTitle: "Акаунт видалено",
+    doneText: "Ваш акаунт Wordami і пов’язані дані видалено. Останній етап (видалення акаунта із систем Microsoft PlayFab) відбувається автоматично. Якщо гра ще є на телефоні, видаліть її або очистьте дані застосунку, щоб видалити дані й з пристрою.",
+    retryButton: "Спробувати ще раз",
+    restartButton: "Почати заново",
+    errNoGoogleScript: "Не вдалося завантажити вхід Google. Перевірте з’єднання або блокувальники вмісту й оновіть сторінку.",
+    errGoogleDenied: "Вхід Google перервано або не надано доступу до Play Ігор. Без цього ми не можемо підтвердити, що акаунт належить вам.",
+    errNoGpgsProfile: "Цей акаунт Google не має профілю Play Ігор у Wordami. Переконайтеся, що входите тим самим акаунтом Google, який використовуєте в грі.",
+    errNoAccount: "Ми не знайшли акаунта Wordami, пов’язаного з цим профілем Play Ігор. Можливо, акаунт уже видалено або ви грали з іншим акаунтом Google.",
+    errVerification: "Сервер не підтвердив ваш вхід Google. Увійдіть ще раз.",
+    errMismatch: "Профіль Play Ігор не відповідає акаунту Wordami. Увійдіть ще раз тим самим акаунтом Google, який використовуєте в грі.",
+    errBlocked: "Видалення акаунта розпочато, але сервер не може зараз його завершити. Акаунт заблоковано до видалення, а процес буде завершено автоматично або під час наступної спроби. Спробуйте пізніше{contact}.",
+    errInterrupted: "Видалення акаунта розпочато, але з’єднання перервалося. Спробуйте ще раз – видалення буде завершено.",
+    errNetwork: "Не вдалося з’єднатися із сервером. Перевірте з’єднання та спробуйте ще раз.",
+    errUnknown: "Сталася неочікувана помилка ({code}). Спробуйте ще раз{contact}.",
+    contactSuffix: " або напишіть нам: {email}"
+  },
+  ro: {
+    signinTitle: "Pasul 1: confirmă că este contul tău",
+    signinText: "Conectează-te cu Contul Google pe care îl folosești în Google Play Jocuri pe telefonul pe care joci Wordami. Wordami nu are parole proprii – contul de joc este asociat profilului tău Play Jocuri.",
+    signinPrivacy: "Google ne transmite doar identificatorul profilului tău Play Jocuri pentru Wordami (fără parolă sau adresă de e-mail). Tokenul este folosit doar pentru o verificare unică și este revocat apoi.",
+    signinButton: "Conectează-te cu Google",
+    confirmTitle: "Pasul 2: confirmă ștergerea",
+    accountFound: "Am găsit un cont Wordami asociat profilului Play Jocuri {name}.",
+    accountFoundNoName: "Am găsit un cont Wordami asociat profilului tău Play Jocuri.",
+    confirmWarning: "Această acțiune nu poate fi anulată.",
+    confirmWarningText: "Contul, progresul, prietenii și toate datele descrise mai jos vor fi șterse definitiv. Contul nu va mai putea fi recuperat.",
+    confirmCheckbox: "Înțeleg că ștergerea contului este definitivă și ireversibilă.",
+    confirmTypeLabel: "Pentru confirmare, scrie cuvântul ȘTERGE:",
+    confirmButton: "Șterge contul definitiv",
+    cancelButton: "Anulează",
+    progressTitle: "Se șterge contul…",
+    progressStep: "Etapa {step} din {count}",
+    progressKeepOpen: "Nu închide această pagină până la final. Dacă se întrerupe conexiunea, ștergerea a început deja – revino pe pagină și repetă pașii pentru a o finaliza.",
+    doneTitle: "Contul a fost șters",
+    doneText: "Contul tău Wordami și datele asociate au fost șterse. Ultima etapă (eliminarea contului din sistemele Microsoft PlayFab) are loc automat. Dacă jocul este încă pe telefon, dezinstalează-l sau șterge datele aplicației pentru a elimina datele și de pe dispozitiv.",
+    retryButton: "Încearcă din nou",
+    restartButton: "Ia-o de la capăt",
+    errNoGoogleScript: "Nu s-a putut încărca autentificarea Google. Verifică conexiunea sau blocantele de conținut și reîncarcă pagina.",
+    errGoogleDenied: "Autentificarea Google a fost anulată sau nu s-a acordat acces la Play Jocuri. Fără acesta nu putem confirma că acest cont îți aparține.",
+    errNoGpgsProfile: "Acest Cont Google nu are un profil Play Jocuri pentru Wordami. Asigură-te că te conectezi cu același Cont Google pe care îl folosești în joc.",
+    errNoAccount: "Nu am găsit niciun cont Wordami asociat acestui profil Play Jocuri. Este posibil să fi fost deja șters sau să fi jucat cu alt Cont Google.",
+    errVerification: "Serverul nu a putut verifica autentificarea ta Google. Conectează-te din nou.",
+    errMismatch: "Profilul Play Jocuri nu corespunde contului Wordami. Conectează-te din nou cu Contul Google pe care îl folosești în joc.",
+    errBlocked: "Ștergerea contului a început, dar serverul nu o poate finaliza acum. Contul este blocat până la ștergere, iar procesul va fi finalizat automat sau la următoarea încercare. Încearcă din nou mai târziu{contact}.",
+    errInterrupted: "Ștergerea contului a început, dar conexiunea s-a întrerupt. Încearcă din nou – ștergerea va fi finalizată.",
+    errNetwork: "Nu s-a putut contacta serverul. Verifică conexiunea și încearcă din nou.",
+    errUnknown: "A apărut o eroare neașteptată ({code}). Încearcă din nou{contact}.",
+    contactSuffix: " sau scrie-ne: {email}"
   }
 };
 
 // ------------------------------------------------------------------ język
 
-// Język przeglądarki: polski → PL, każdy inny lub nieznany → EN (decyzja właściciela 2026-11-28).
-let lang = (navigator.language || "").toLowerCase().startsWith("pl") ? "pl" : "en";
+// Język: wybrany wcześniej na wordami.app (localStorage, ten sam klucz co i18n.js) → język przeglądarki
+// (pl/en/uk/ro) → EN (decyzja właściciela 2026-11-28; UK/RO dodane 2026-12-10).
+const SUPPORTED_LANGS = ["pl", "en", "uk", "ro"];
+function detectLanguage() {
+  try {
+    const saved = localStorage.getItem("wordami.lang");
+    if (SUPPORTED_LANGS.includes(saved)) return saved;
+  } catch (e) { /* prywatne okno / zablokowane dane strony */ }
+  const prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]);
+  for (const p of prefs) {
+    const base = String(p).toLowerCase().split("-")[0];
+    if (SUPPORTED_LANGS.includes(base)) return base;
+  }
+  return "en";
+}
+let lang = detectLanguage();
 
 function t(key, vars) {
   let s = (TEXT[lang] && TEXT[lang][key]) || TEXT.en[key] || key;
@@ -246,7 +326,8 @@ async function cloudScript(functionName, args) {
 
 function isConfirmWord(text) {
   const n = String(text || "").trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  return n === "USUN" || n === "DELETE";
+  // PL USUŃ, EN DELETE, UK ВИДАЛИТИ, RO ȘTERGE (po usunięciu znaków diakrytycznych: STERGE).
+  return n === "USUN" || n === "DELETE" || n === "ВИДАЛИТИ" || n === "STERGE";
 }
 
 function showConfirm() {
@@ -356,7 +437,11 @@ function restart() {
 // ------------------------------------------------------------------ start
 
 document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll("[data-set-lang]").forEach(b => b.addEventListener("click", () => { lang = b.getAttribute("data-set-lang"); applyLanguage(); }));
+  document.querySelectorAll("[data-set-lang]").forEach(b => b.addEventListener("click", () => {
+    lang = b.getAttribute("data-set-lang");
+    try { localStorage.setItem("wordami.lang", lang); } catch (e) { /* bez znaczenia */ }
+    applyLanguage();
+  }));
   document.getElementById("btn-signin").addEventListener("click", signIn);
   document.getElementById("chk-understand").addEventListener("change", refreshDeleteButton);
   document.getElementById("confirm-word").addEventListener("input", refreshDeleteButton);

@@ -12,7 +12,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://497b9.playfabapi.com https://games.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="index, follow">
-  <title>Wordami – Account deletion / Usuwanie konta</title>
+  <title>Wordami – Account deletion / Usuwanie konta / Видалення акаунта / Ștergerea contului</title>
   <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
   <link rel="icon" href="/favicon.png?v=2" type="image/png" sizes="192x192">
   <meta name="description" content="Usuń konto w grze Wordami (Merry Moth Games) i powiązane dane. Delete your Wordami (Merry Moth Games) account and associated data.">
@@ -65,6 +65,8 @@
     <div class="lang" role="group" aria-label="Language / Język">
       <button type="button" data-set-lang="en" aria-pressed="true">English</button>
       <button type="button" data-set-lang="pl" aria-pressed="false">Polski</button>
+      <button type="button" data-set-lang="uk" aria-pressed="false">Українська</button>
+      <button type="button" data-set-lang="ro" aria-pressed="false">Română</button>
     </div>
   </header>
 
@@ -92,11 +94,37 @@
     </ol>
   </div>
 
+  <!-- ============================================================ УКРАЇНСЬКА -->
+  <div data-lang="uk" lang="uk">
+    <h1>Видалення акаунта Wordami</h1>
+    <p>На цій сторінці ви можете <strong>остаточно видалити свій акаунт у грі Wordami</strong> (видавець: Merry Moth Games, Google Play) разом з усіма пов’язаними даними – навіть якщо гру вже не встановлено.</p>
+
+    <h2>Два способи видалити акаунт</h2>
+    <ol>
+      <li><strong>У грі:</strong> Налаштування → <em>Видалити акаунт</em> → підтвердження.</li>
+      <li><strong>На цій сторінці</strong> (без застосунку) – скористайтеся формою нижче.</li>
+    </ol>
+  </div>
+
+  <!-- ============================================================ ROMÂNĂ -->
+  <div data-lang="ro" lang="ro">
+    <h1>Ștergerea contului Wordami</h1>
+    <p>Pe această pagină îți poți <strong>șterge definitiv contul din jocul Wordami</strong> (editor: Merry Moth Games, Google Play) împreună cu toate datele asociate – chiar dacă jocul nu mai este instalat.</p>
+
+    <h2>Două moduri de a-ți șterge contul</h2>
+    <ol>
+      <li><strong>În joc:</strong> Setări → <em>Șterge contul</em> → confirmare.</li>
+      <li><strong>Pe această pagină</strong> (fără aplicație) – folosește formularul de mai jos.</li>
+    </ol>
+  </div>
+
   <!-- ============================================================ FORMULARZ / FORM (stany przełącza app.js) -->
   <section class="card" id="deletion-form" aria-live="polite">
     <noscript>
       <p data-lang="pl">Formularz wymaga włączonego JavaScriptu. Możesz też usunąć konto w grze (Ustawienia → Usuń konto).</p>
       <p data-lang="en">The form requires JavaScript. You can also delete your account in the game (Settings → Delete account).</p>
+      <p data-lang="uk" lang="uk">Для роботи форми потрібен JavaScript. Акаунт можна також видалити в грі (Налаштування → Видалити акаунт).</p>
+      <p data-lang="ro" lang="ro">Formularul necesită JavaScript. Îți poți șterge contul și din joc (Setări → Șterge contul).</p>
     </noscript>
 
     <div id="step-signin" hidden>
@@ -161,8 +189,10 @@
       <li><strong>Profil Google Play Games</strong> – należy do Twojego konta Google i jest zarządzany przez Google (aplikacja Gry Play / ustawienia konta Google), nie przez Wordami.</li>
       <li><strong>Dane reklamowe Google AdMob</strong> – gra wyświetla reklamy Google; dane reklamowe (np. identyfikator reklamowy urządzenia) przetwarza Google zgodnie ze swoją polityką i nie są one powiązane z Twoim kontem Wordami. Identyfikator reklamowy możesz zresetować lub usunąć w ustawieniach Androida.</li>
       <li><strong>Dane gry na innych urządzeniach</strong>, jeśli usuwasz konto na tej stronie lub na innym telefonie – usuniesz je, odinstalowując grę albo czyszcząc dane aplikacji na tamtym urządzeniu.</li>
+      <li><strong>Historia zakupów w Google Play i „Bez reklam”</strong> – płatności obsługuje Google, a historia zamówień jest częścią Twojego konta Google. „Bez reklam” pozostaje powiązane z Twoim kontem Google Play. <strong>Kupione monety przepadają razem z kontem Wordami.</strong></li>
+      <li><strong>Raporty sprzedaży z Google Play</strong> (np. numer zamówienia, produkt, cena, data, kraj kupującego) – przechowujemy je przez okres wymagany przepisami podatkowymi (<a href="/privacy/#pl">polityka prywatności</a>, pkt 5).</li>
     </ul>
-    <p>Po usunięciu konta nie zachowujemy danych Twojego konta w celach prawnych, rozliczeniowych ani bezpieczeństwa (gra nie ma zakupów w aplikacji ani kont płatnych). Jedynym śladem jest potwierdzenie usunięcia, które przechowujemy przez 30 dni i które zawiera wyłącznie techniczny identyfikator usuniętego konta.</p>
+    <p>Poza raportami sprzedaży nie zachowujemy po usunięciu danych Twojego konta w celach prawnych, rozliczeniowych ani bezpieczeństwa. Jedynym śladem jest potwierdzenie usunięcia, które przechowujemy przez 30 dni i które zawiera wyłącznie techniczny identyfikator usuniętego konta.</p>
 
     <h2>Ile to trwa</h2>
     <p>Usuwanie zaczyna się natychmiast po potwierdzeniu. Dane w grze i wpisy u innych graczy są usuwane zwykle w ciągu minuty. Ostatni etap – skasowanie konta w systemach operatora serwera (Microsoft PlayFab) – wykonuje automatycznie operator: dane osobowe są najpierw usuwane z systemu głównego, a następnie z systemów pomocniczych. Całe żądanie realizujemy najpóźniej w ciągu <strong>30 dni</strong>.</p>
@@ -190,8 +220,10 @@
       <li><strong>Your Google Play Games profile</strong> – it belongs to your Google Account and is managed by Google (Play Games app / Google Account settings), not by Wordami.</li>
       <li><strong>Google AdMob advertising data</strong> – the game shows Google ads; advertising data (e.g. the device's advertising ID) is processed by Google under its own policies and is not linked to your Wordami account. You can reset or delete your advertising ID in Android settings.</li>
       <li><strong>Game data on other devices</strong>, if you delete your account on this page or on another phone – remove it by uninstalling the game or clearing the app's data on that device.</li>
+      <li><strong>Google Play purchase history and "No Ads"</strong> – payments are handled by Google, and your order history is part of your Google Account. "No Ads" stays linked to your Google Play account. <strong>Coins you have bought are lost together with your Wordami account.</strong></li>
+      <li><strong>Google Play sales reports</strong> (e.g. order number, product, price, date, buyer's country) – we keep them for the period required by tax law (<a href="/privacy/#en">Privacy Policy</a>, section 5).</li>
     </ul>
-    <p>After your account is deleted, we do not keep your account data for legal, billing or security purposes (the game has no in-app purchases or paid accounts). The only trace is a deletion confirmation, kept for 30 days, which contains only the technical identifier of the deleted account.</p>
+    <p>Apart from sales reports, we do not keep your account data for legal, billing or security purposes after deletion. The only trace is a deletion confirmation, kept for 30 days, which contains only the technical identifier of the deleted account.</p>
 
     <h2>How long it takes</h2>
     <p>Deletion starts immediately after you confirm. Game data and entries on other players' accounts are usually removed within a minute. The last stage – removal of the account from the systems of our server provider (Microsoft PlayFab) – is performed automatically by the provider: personal data is removed from the core system first and then from ancillary systems. We complete every request within <strong>30 days</strong> at the latest.</p>
@@ -201,8 +233,70 @@
     <p>Questions or problems with account deletion: <a class="contact-link" href="#">—</a> (Merry Moth Games), phone: <a href="tel:+48690203214">+48 690 203 214</a>.</p>
   </div>
 
+  <!-- ============================================================ УКРАЇНСЬКА – інформація -->
+  <div data-lang="uk" lang="uk">
+    <h2>Які дані ми видаляємо</h2>
+    <ul>
+      <li>ваш акаунт гравця Wordami на сервері гри (Microsoft PlayFab) та його зв’язок із профілем Google Play Ігор,</li>
+      <li>дані профілю: нікнейм, титул, аватар, рівень, монети, підсилення, розблоковані аватари,</li>
+      <li>список друзів (зокрема ваш запис у списках друзів інших гравців), надіслані й отримані запрошення в друзі та до матчів, статус онлайн,</li>
+      <li>дані онлайн-ігор: ваші слова, результати та участь у матчах і лобі (матчі, які ви створили, та завершені матчі видаляються повністю),</li>
+      <li>ваш запис у пошуку гравців, результат у рейтингу, статистика, збережена на сервері,</li>
+      <li>історія подій акаунта на сервері (входи, інформація про пристрій, технічні події).</li>
+    </ul>
+    <p>Видалення в грі додатково очищає всі дані Wordami, збережені на цьому пристрої (прогрес, статистику, знайдені слова, налаштування).</p>
+
+    <h2>Що ми не видаляємо і чому</h2>
+    <ul>
+      <li><strong>Профіль Google Play Ігор</strong> – він належить до вашого акаунта Google, і ним керує Google (застосунок Play Ігри / налаштування акаунта Google), а не Wordami.</li>
+      <li><strong>Рекламні дані Google AdMob</strong> – у грі показується реклама Google; рекламні дані (напр. рекламний ідентифікатор пристрою) Google обробляє згідно з власною політикою, і вони не пов’язані з вашим акаунтом Wordami. Рекламний ідентифікатор можна скинути або видалити в налаштуваннях Android.</li>
+      <li><strong>Дані гри на інших пристроях</strong>, якщо ви видаляєте акаунт на цій сторінці або на іншому телефоні, – видаліть їх, видаливши гру або очистивши дані застосунку на тому пристрої.</li>
+      <li><strong>Історія покупок у Google Play і «Без реклами»</strong> – платежі обробляє Google, а історія замовлень є частиною вашого акаунта Google. «Без реклами» залишається пов’язаним із вашим акаунтом Google Play. <strong>Куплені монети зникають разом з акаунтом Wordami.</strong></li>
+      <li><strong>Звіти про продажі з Google Play</strong> (напр. номер замовлення, товар, ціна, дата, країна покупця) – ми зберігаємо їх протягом строку, якого вимагає податкове законодавство (<a href="/privacy/#uk">політика конфіденційності</a>, п. 5).</li>
+    </ul>
+    <p>Окрім звітів про продажі, після видалення ми не зберігаємо даних вашого акаунта для юридичних, розрахункових чи безпекових цілей. Єдиний слід – підтвердження видалення, яке ми зберігаємо 30 днів і яке містить лише технічний ідентифікатор видаленого акаунта.</p>
+
+    <h2>Скільки це триває</h2>
+    <p>Видалення починається одразу після підтвердження. Дані в грі та записи в інших гравців зазвичай видаляються протягом хвилини. Останній етап – видалення акаунта із систем оператора сервера (Microsoft PlayFab) – оператор виконує автоматично: персональні дані спершу видаляються з основної системи, а потім з допоміжних систем. Кожен запит ми виконуємо щонайпізніше протягом <strong>30 днів</strong>.</p>
+    <p>З моменту підтвердження акаунт уже не може додавати друзів чи грати онлайн. Після видалення повторний вхід у гру створить новий, порожній акаунт.</p>
+
+    <h2>Контакт</h2>
+    <p>Питання чи проблеми з видаленням акаунта: <a class="contact-link" href="#">—</a> (Merry Moth Games), телефон: <a href="tel:+48690203214">+48 690 203 214</a>.</p>
+  </div>
+
+  <!-- ============================================================ ROMÂNĂ – informații -->
+  <div data-lang="ro" lang="ro">
+    <h2>Ce date ștergem</h2>
+    <ul>
+      <li>contul tău de jucător Wordami de pe serverul jocului (Microsoft PlayFab) și legătura acestuia cu profilul Google Play Jocuri,</li>
+      <li>datele profilului: pseudonim, titlu, avatar, nivel, monede, bonusuri (power-up-uri), avatare deblocate,</li>
+      <li>lista de prieteni (inclusiv înregistrarea ta din listele de prieteni ale altor jucători), invitațiile de prietenie și la meciuri trimise și primite, starea online,</li>
+      <li>datele jocurilor online: cuvintele, rezultatele și participarea ta la meciuri și lobby-uri (meciurile pe care le-ai găzduit și meciurile încheiate sunt șterse integral),</li>
+      <li>înregistrarea ta din căutarea de jucători, scorul din clasament și statisticile stocate pe server,</li>
+      <li>istoricul evenimentelor contului de pe server (conectări, informații despre dispozitiv, evenimente tehnice).</li>
+    </ul>
+    <p>Ștergerea din joc șterge în plus toate datele Wordami salvate pe acel dispozitiv (progres, statistici, cuvinte găsite, setări).</p>
+
+    <h2>Ce nu ștergem și de ce</h2>
+    <ul>
+      <li><strong>Profilul Google Play Jocuri</strong> – aparține Contului tău Google și este gestionat de Google (aplicația Play Jocuri / setările Contului Google), nu de Wordami.</li>
+      <li><strong>Datele de publicitate Google AdMob</strong> – jocul afișează reclame Google; datele de publicitate (de ex. ID-ul de publicitate al dispozitivului) sunt prelucrate de Google conform propriilor politici și nu sunt asociate contului tău Wordami. Poți reseta sau șterge ID-ul de publicitate din setările Android.</li>
+      <li><strong>Datele jocului de pe alte dispozitive</strong>, dacă îți ștergi contul pe această pagină sau pe alt telefon – le poți elimina dezinstalând jocul sau ștergând datele aplicației pe acel dispozitiv.</li>
+      <li><strong>Istoricul achizițiilor din Google Play și „Fără reclame”</strong> – plățile sunt gestionate de Google, iar istoricul comenzilor face parte din Contul tău Google. „Fără reclame” rămâne asociat contului tău Google Play. <strong>Monedele cumpărate se pierd odată cu contul Wordami.</strong></li>
+      <li><strong>Rapoartele de vânzări din Google Play</strong> (de ex. numărul comenzii, produsul, prețul, data, țara cumpărătorului) – le păstrăm pe perioada impusă de legislația fiscală (<a href="/privacy/#ro">politica de confidențialitate</a>, punctul 5).</li>
+    </ul>
+    <p>În afară de rapoartele de vânzări, după ștergere nu păstrăm datele contului tău în scopuri juridice, de facturare sau de securitate. Singura urmă este o confirmare a ștergerii, păstrată 30 de zile, care conține doar identificatorul tehnic al contului șters.</p>
+
+    <h2>Cât durează</h2>
+    <p>Ștergerea începe imediat după confirmare. Datele din joc și înregistrările din conturile altor jucători sunt de obicei eliminate în decurs de un minut. Ultima etapă – eliminarea contului din sistemele furnizorului serverului (Microsoft PlayFab) – este efectuată automat de furnizor: datele personale sunt eliminate mai întâi din sistemul principal și apoi din sistemele auxiliare. Finalizăm fiecare solicitare în cel mult <strong>30 de zile</strong>.</p>
+    <p>Din momentul confirmării, contul nu mai poate adăuga prieteni și nu mai poate juca online. După ștergere, o nouă conectare în joc va crea un cont nou, gol.</p>
+
+    <h2>Contact</h2>
+    <p>Întrebări sau probleme legate de ștergerea contului: <a class="contact-link" href="#">—</a> (Merry Moth Games), telefon: <a href="tel:+48690203214">+48 690 203 214</a>.</p>
+  </div>
+
   <footer>
-    <span><a href="/">wordami.app</a> · Merry Moth Games · <a href="/privacy/">Privacy Policy / Polityka prywatności</a></span>
+    <span><a href="/">wordami.app</a> · Merry Moth Games · <a href="/privacy/">Privacy Policy / Polityka prywatności / Політика конфіденційності / Politica de confidențialitate</a></span>
   </footer>
 </main>
 <script src="https://accounts.google.com/gsi/client" async></script>
