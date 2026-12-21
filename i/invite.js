@@ -6,7 +6,7 @@
 // ETAP 1 (2026-11-28): gra nie obsługuje jeszcze linków zaproszeń ani kodu znajomego.
 // false = strona pokazuje tylko zaproszenie i przycisk Google Play (bez kodu i bez „Otwórz Wordami”).
 // Przestawić na true dopiero, gdy w Google Play jest wersja gry z FriendInviteManager (etap 2).
-const APP_SUPPORTS_INVITES = false;
+const APP_SUPPORTS_INVITES = true; // włączone 2026-12-21 (właściciel) – wersja z zaproszeniami w Sklepie Play
 
 const PACKAGE_NAME = "com.MerryMothGames.Wordami";
 const PLAY_URL = "https://play.google.com/store/apps/details?id=" + PACKAGE_NAME;
@@ -85,7 +85,7 @@ function readCode() {
 }
 
 function playUrl(code) {
-  if (!code) return PLAY_URL;
+  if (!code) return PLAY_URL + "&referrer=" + encodeURIComponent("utm_source=friend_invite&utm_medium=link");
   // Play Install Referrer: gra po instalacji odczyta parametr fi (FRIEND_INVITE_LINKS.md §4.1 pkt 3).
   return PLAY_URL + "&referrer=" + encodeURIComponent("utm_source=friend_invite&utm_medium=link&fi=" + code);
 }
@@ -100,6 +100,18 @@ function intentUrl(code) {
 function isAndroid() { return /Android/i.test(navigator.userAgent || ""); }
 
 // Przybliżenie: przeglądarki wbudowane w komunikatory często blokują intent:// (FRIEND_INVITE_LINKS.md §9).
+// Android: od razu próba otwarcia gry (intent://). Gra zainstalowana → otwiera się z danymi z linku; brak gry → przeglądarka
+// sama przechodzi do Google Play (S.browser_fallback_url, z referrerem). Raz na wejście (sessionStorage) – „wstecz” nie zapętla.
+// Przeglądarki w komunikatorach mogą zablokować przejście bez kliknięcia – wtedy zostają przyciski (decyzja właściciela 2026-12-21).
+function autoOpen(url) {
+  const key = "wordami.autoOpen:" + location.pathname + location.search;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+  } catch (e) { /* bez sessionStorage – próbujemy raz */ }
+  setTimeout(() => { location.href = url; }, 250);
+}
+
 function isInAppBrowser() { return /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|; wv\)/i.test(navigator.userAgent || ""); }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -123,6 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("btn-play").classList.add("secondary"); // główny przycisk = „Otwórz Wordami”
       document.getElementById("after-install").hidden = false;
       document.getElementById("in-app-browser").hidden = !isInAppBrowser();
+      autoOpen(intentUrl(usableCode));
     }
   }
 });

@@ -3,7 +3,7 @@
   Wordami – strona wyzwania na wynik https://wordami.app/share/KOD (od 2026-12-21; Cloudflare Pages: funkcja
   functions/share/[[path]].js podaje tę stronę i wstawia nick i wynik do podglądu linku) oraz dawne
   https://wordami.app/c/?v=1&m=classic&l=pl&b=LITERY&s=84&w=31&x=8&n=Nick&f=KOD
-  (Docs/AI/SCORE_SHARE.md). Logika i tłumaczenia: challenge.js. Strona pokazuje planszę i wynik do pobicia – NIGDY słów.
+  (Docs/AI/SCORE_SHARE.md). Logika i tłumaczenia: challenge.js. Strona pokazuje wynik do pobicia, liczbę słów i długość najdłuższego – NIGDY planszy (decyzja 2026-12-21) ani słów.
   APP_SUPPORTS_CHALLENGES = false do czasu wydania wersji gry z wyzwaniami (wtedy „Otwórz Wordami” i referrer ch=… do Google Play).
   Podgląd linku (Open Graph) jest wspólny – crawlery komunikatorów nie uruchamiają JS.
 -->
@@ -53,7 +53,8 @@
   <section class="card" id="challenge-card" hidden>
     <p class="score" id="score"></p>
     <p class="muted" id="mode" style="margin:0"></p>
-    <div class="board" id="board" aria-hidden="true"></div>
+    <p style="margin:12px 0 0" id="words"></p>
+    <p style="margin:0 0 12px" id="longest"></p>
     <p class="muted" style="margin:0" data-i18n="secret"></p>
   </section>
 
