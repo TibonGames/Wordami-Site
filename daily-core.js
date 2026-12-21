@@ -1,0 +1,130 @@
+// Wordami – plansza dnia w przeglądarce: logika bez interfejsu (wspólna dla strony i testów Node).
+// Dane dnia generuje Tools/DiceOptimizer (komenda daily, Tools/DiceOptimizer/src/Daily.cs). Opis: Docs/AI/WEB_DAILY.md.
+// Kodowanie listy słów MUSI być identyczne z DailyExport.EncodeWords – zgodność sprawdza PlayFabBackend/Tests/daily-core.test.js.
+"use strict";
+
+(function (root) {
+  const MAX_GAMES_PER_DAY = 3;
+  const MIN_SIZE = 3, MAX_SIZE = 6;
+
+  // FNV-1a 32 z „kod:nr:gra” (tylko znaki ASCII) – ziarno strumienia XOR (DailyExport.KeySeed).
+  function keySeed(code, n, game) {
+    const s = code + ":" + n + ":" + game;
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i) & 0xff;
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h === 0 ? 0x9e3779b9 : h;
+  }
+
+  function base64ToBytes(b64) {
+    const bin = (typeof atob === "function") ? atob(b64) : Buffer.from(b64, "base64").toString("binary");
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  // Słowa planszy (małe litery, posortowane) – odwrotność DailyExport.EncodeWords (XOR xorshift32 → UTF-8 → „\n”).
+  function decodeWords(b64, code, n, game) {
+    const data = base64ToBytes(b64);
+    let x = keySeed(code, n, game);
+    for (let i = 0; i < data.length; i++) {
+      x ^= x << 13; x >>>= 0;
+      x ^= x >>> 17;
+      x ^= x << 5; x >>>= 0;
+      data[i] ^= x & 0xff;
+    }
+    const text = new TextDecoder("utf-8").decode(data);
+    return text.length ? text.split("\n") : [];
+  }
+
+  // Numer planszy wg LOKALNEJ daty gracza (jak Wordle): epoka = plansza nr 1.
+  function dayNumber(epoch, now) {
+    const p = String(epoch).split("-").map(Number);
+    const e = Date.UTC(p[0], p[1] - 1, p[2]);
+    const t = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((t - e) / 864e5) + 1;
+  }
+
+  function msToNextDay(now) {
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    return Math.max(0, next.getTime() - now.getTime());
+  }
+
+  // Punkty za słowo – tabela z pliku dnia (Points.CalculatePointToAdd z gry); dłuższe słowa = ostatnia wartość.
+  function pointsFor(len, table) {
+    if (!table || !table.length) return 0;
+    return table[Math.min(len, table.length - 1)] || 0;
+  }
+
+  function isAdjacent(a, b, width) {
+    if (a === b) return false;
+    const ax = a % width, ay = (a - ax) / width, bx = b % width, by = (b - bx) / width;
+    return Math.abs(ax - bx) <= 1 && Math.abs(ay - by) <= 1;
+  }
+
+  // Ścieżka na planszy dla słowa (DFS, pola bez powtórzeń, 8 sąsiadów) albo null. letters: małe litery wierszami od góry.
+  function findPath(word, letters, width, height) {
+    const cells = width * height, chars = Array.from(word), used = new Array(cells).fill(false), path = [];
+    function step(cell, i) {
+      if (used[cell] || letters[cell] !== chars[i]) return false;
+      used[cell] = true; path.push(cell);
+      if (i === chars.length - 1) return true;
+      const x = cell % width, y = (cell - x) / width;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+          if (step(ny * width + nx, i + 1)) return true;
+        }
+      used[cell] = false; path.pop();
+      return false;
+    }
+    for (let c = 0; c < cells; c++) if (step(c, 0)) return path;
+    return null;
+  }
+
+  // Odsetek wyników niższych od wyniku gracza (remisy liczone w połowie), 0–100.
+  function percentBelow(score, sorted) {
+    if (!sorted || !sorted.length) return null;
+    let below = 0, equal = 0;
+    for (const v of sorted) { if (v < score) below++; else if (v === score) equal++; }
+    return Math.round(100 * (below + equal / 2) / sorted.length);
+  }
+
+  // Histogram: równe przedziały od 0 do max(wyniki, gracz); zwraca { step, counts, playerBucket }.
+  function histogram(values, player, buckets) {
+    const top = Math.max(player || 0, ...values, 10);
+    const step = Math.max(10, Math.ceil(top / buckets / 10) * 10);
+    const n = Math.floor(top / step) + 1;
+    const counts = new Array(n).fill(0);
+    for (const v of values) counts[Math.min(n - 1, Math.floor(v / step))]++;
+    return { step, counts, playerBucket: Math.min(n - 1, Math.floor((player || 0) / step)) };
+  }
+
+  // Seria: ile kolejnych dni (kończąc na dziś albo wczoraj) ma ukończoną planszę.
+  function streak(doneDays, today) {
+    const set = new Set(doneDays);
+    let d = set.has(today) ? today : today - 1, s = 0;
+    while (set.has(d)) { s++; d--; }
+    return s;
+  }
+
+  // Sprawdzenie pliku dnia (format v1) – strona nie zaufa uszkodzonym danym.
+  function validateDay(day) {
+    if (!day || day.v !== 1 || !Array.isArray(day.games) || day.games.length < 1 || day.games.length > MAX_GAMES_PER_DAY) return false;
+    for (const g of day.games) {
+      if (!(g.w >= MIN_SIZE && g.w <= MAX_SIZE && g.h === g.w)) return false;
+      if (typeof g.board !== "string" || Array.from(g.board).length !== g.w * g.h) return false;
+      if (!(g.time > 0) || typeof g.words !== "string") return false;
+    }
+    return Array.isArray(day.points) && Array.isArray(day.bots);
+  }
+
+  const api = { keySeed, decodeWords, dayNumber, msToNextDay, pointsFor, isAdjacent, findPath, percentBelow, histogram, streak,
+    validateDay, MAX_GAMES_PER_DAY, MIN_SIZE, MAX_SIZE };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.WordamiDailyCore = api;
+})(typeof window !== "undefined" ? window : globalThis);

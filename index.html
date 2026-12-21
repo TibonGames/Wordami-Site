@@ -1,67 +1,135 @@
 <!doctype html>
 <!--
-  Wordami – strona główna https://wordami.app/ (PL / EN / UK / RO; treść w HTML po angielsku, tłumaczenia w home.js).
-  Struktura całej strony i publikacja: Docs/AI/WORDAMI_SITE.md.
+  Wordami – strona główna https://wordami.app/ = plansza dnia w przeglądarce (od 2026-12-21; wcześniej opis gry + przycisk Google Play).
+  Ta sama strona pod /play i /d/<nr>/<język> (link z udostępnionego wyniku) – przepisanie w _redirects.
+  Logika: daily-core.js (bez UI, testy Node), daily.js (interfejs i teksty PL/EN), dane dnia: daily/<język>/<nr>.json + daily/config.js
+  (generuje Tools/DiceOptimizer, komenda daily). Opis: Docs/AI/WEB_DAILY.md; struktura strony: Docs/AI/WORDAMI_SITE.md.
+  Treść w HTML po angielsku (wyszukiwarki, podgląd linku); tłumaczenia podmienia i18n.js.
 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="index, follow">
-  <title>Wordami – word game</title>
-  <meta name="description" content="Wordami – a word game by Merry Moth Games. Find words on a board of letters, level up and play online with friends. Available on Google Play.">
+  <meta name="theme-color" content="#1b2738">
+  <title>Wordami – daily word board</title>
+  <meta name="description" content="Wordami daily board: find as many words as you can on a board of letters. One board a day, the same for everyone. Want more? Get the Wordami app on Google Play.">
   <link rel="canonical" href="https://wordami.app/">
   <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
   <link rel="icon" href="/favicon.png?v=2" type="image/png" sizes="192x192">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Wordami">
   <meta property="og:url" content="https://wordami.app/">
-  <meta property="og:title" content="Wordami – word game">
-  <meta property="og:description" content="Find words on a board of letters, level up and play online with friends.">
+  <meta property="og:title" content="Wordami – a new word board every day">
+  <meta property="og:description" content="One board a day, the same for everyone. How many words can you find?">
   <meta property="og:image" content="https://wordami.app/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/daily.css">
+  <script src="/i18n.js" defer></script>
+  <script src="/daily-core.js" defer></script>
+  <script src="/daily/config.js" defer></script>
+  <script src="/daily.js" defer></script>
 </head>
 <body>
-<main>
-  <header>
-    <a class="brand" href="/">Wordami <small>Merry Moth Games</small></a>
+<header class="topbar">
+  <a class="brand" href="/"><img src="/img/logo-wordami.png" alt="Wordami" width="230" height="74"></a>
+  <div class="right">
+    <a class="get-app" id="header-app" href="https://play.google.com/store/apps/details?id=com.MerryMothGames.Wordami" data-i18n="getApp">Get the app</a>
+    <!-- teksty strony gry są na razie PL i EN (UK/RO po przeglądzie tekstów – Docs/AI/WEB_DAILY.md) -->
     <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-set-lang="en">English</button>
-      <button type="button" data-set-lang="pl">Polski</button>
-      <button type="button" data-set-lang="uk">Українська</button>
-      <button type="button" data-set-lang="ro">Română</button>
+      <button type="button" data-set-lang="en"><img src="/img/flags/en.svg" alt="" width="36" height="24">English</button>
+      <button type="button" data-set-lang="pl"><img src="/img/flags/pl.svg" alt="" width="36" height="24">Polski</button>
     </div>
-  </header>
+  </div>
+</header>
 
-  <section class="hero">
-    <p class="logo" aria-hidden="true">WORDAMI</p>
-    <h1 data-i18n="headline">A word game for you and your friends</h1>
-    <p data-i18n="lead">Find words on a board of letters, level up and play online matches with friends.</p>
+<main class="daily">
+  <noscript><p class="note">Wordami daily board needs JavaScript. You can still <a href="https://play.google.com/store/apps/details?id=com.MerryMothGames.Wordami">get the Wordami app on Google Play</a>.</p></noscript>
+
+  <!-- wczytywanie / błąd -->
+  <section class="screen" id="s-loading">
+    <p class="muted" id="loading-text" data-i18n="loading">Loading the board…</p>
   </section>
 
-  <section class="card">
-    <div class="actions">
-      <a class="btn" id="btn-play" href="https://play.google.com/store/apps/details?id=com.MerryMothGames.Wordami" data-i18n="playButton">Get it on Google Play</a>
-      <p class="muted" style="margin:0" data-i18n="androidOnly">Available for Android.</p>
-    </div>
+  <!-- przed grą: plansza zakryta, zasady, „Graj” -->
+  <section class="screen" id="s-intro" hidden>
+    <h1 class="title" id="intro-title">Daily board</h1>
+    <p class="meta" id="intro-meta"></p>
+    <p class="note" id="friend-note" hidden></p>
+    <p class="note" id="sofar" hidden></p>
+    <div class="boardlang" id="intro-boardlang" role="group" aria-label="Dictionary"></div>
+    <div class="boardwrap"><div class="dboard" id="intro-board" aria-hidden="true"></div></div>
+    <ul class="rules" id="rules"></ul>
+    <button class="btn" type="button" id="btn-start" data-i18n="startButton">Play</button>
   </section>
 
-  <ul class="links">
-    <li><a href="/privacy/" data-i18n="privacyLink">Privacy Policy</a></li>
-    <li><a href="/delete-account/" data-i18n="deleteLink">Account deletion</a></li>
-    <li><a href="mailto:support@merrymoth.com" data-i18n="contactLink">Contact</a></li>
-  </ul>
+  <!-- runda -->
+  <section class="screen" id="s-play" hidden>
+    <div class="hud">
+      <span class="timer" id="timer" aria-live="off">2:30</span>
+      <span class="gameof" id="gameof"></span>
+      <span class="pts" id="score">0</span>
+      <button class="iconbtn" type="button" id="btn-sound" aria-pressed="true" aria-label="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sound-waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="current" id="current" aria-live="polite"></p>
+    <div class="boardwrap" id="boardwrap">
+      <div class="dboard" id="board"></div>
+      <svg class="trail" id="trail" aria-hidden="true"><polyline id="trail-line" points=""/></svg>
+      <div class="countdown" id="countdown" hidden></div>
+    </div>
+    <button class="hold" type="button" id="btn-finish"><span class="fill"></span><span data-i18n="holdToFinish">Hold to finish</span></button>
+    <ul class="found" id="found" aria-label="Found words"></ul>
+  </section>
 
-  <footer>
-    <span>Wordami · Merry Moth Games</span>
-  </footer>
+  <!-- wynik dnia -->
+  <section class="screen" id="s-result" hidden>
+    <p class="timeup" id="res-head"></p>
+    <h1 class="title" id="res-title"></h1>
+    <p class="bigscore" id="res-score"></p>
+    <p class="stats" id="res-stats"></p>
+    <ul class="breakdown" id="res-breakdown" hidden></ul>
+    <p class="stats" id="res-found"></p>
+    <p class="stats" id="res-missed-title"></p>
+    <div class="missed" id="res-missed"></div>
+    <div class="compare">
+      <p class="pct" id="res-pct"></p>
+      <svg class="hist" id="res-hist" viewBox="0 0 360 96" role="img"></svg>
+      <p class="muted small" data-i18n="botsNote"></p>
+    </div>
+    <button class="btn" type="button" id="btn-share" data-i18n="shareButton">Share score</button>
+    <p class="muted" id="share-status" hidden></p>
+    <textarea class="sharebox" id="share-box" readonly hidden></textarea>
+    <p class="note" id="streak-app" hidden></p>
+    <section class="card appcard">
+      <h2 data-i18n="appTitle">Fancy another round?</h2>
+      <p data-i18n="appBody">In the Wordami app you can play as many rounds as you like.</p>
+      <div class="actions">
+        <a class="btn" id="btn-play" href="https://play.google.com/store/apps/details?id=com.MerryMothGames.Wordami" data-i18n="playButton">Get it on Google Play</a>
+        <p class="muted" id="not-android" hidden style="margin:0" data-i18n="androidOnly"></p>
+        <p class="muted" id="in-app-browser" hidden style="margin:0" data-i18n="inAppBrowser"></p>
+      </div>
+    </section>
+    <div class="otherlang" id="otherlang" hidden></div>
+    <p class="stats" id="res-next"></p>
+    <p class="stats" id="res-streak"></p>
+  </section>
 </main>
-<script src="/i18n.js"></script>
-<script src="/home.js"></script>
+
+<footer>
+  <span class="studio"><img src="/img/merrymoth.png" alt="Merry Moth Games" width="150" height="56"></span>
+  <div class="links-row">
+    <a href="/privacy/" data-i18n="privacyLink">Privacy Policy</a>
+    <a href="/delete-account/" data-i18n="deleteLink">Account deletion</a>
+    <a href="mailto:support@merrymoth.com" data-i18n="contactLink">Contact</a>
+  </div>
+  <span class="credits" data-i18n="credits">Dictionaries: SJP.PL (CC BY 4.0), ENABLE.</span>
+</footer>
 </body>
 </html>

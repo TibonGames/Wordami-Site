@@ -1,3 +1,6 @@
 # Cloudflare Pages (2026-12-21, Docs/AI/WORDAMI_SITE.md §7). Status 200 = adres zostaje w przeglądarce, treść z innej strony.
 # /invite/KOD → strona zaproszenia (kod czyta i/invite.js z adresu). /share/KOD obsługuje funkcja functions/share/[[path]].js.
 /invite/*  /i/  200
+# Plansza dnia (Docs/AI/WEB_DAILY.md): /play – alias strony głównej; /d/<nr>/<język> – link z udostępnionego wyniku (czyta daily.js).
+/play  /  200
+/d/*  /  200
