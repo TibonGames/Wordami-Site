@@ -29,3 +29,10 @@ header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin: 28px 0 0; padding: 0; list-style: none; }
 [hidden] { display: none !important; }
 footer { margin-top: 40px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); padding-top: 16px; text-align: center; }
+/* /c/ – wyzwanie na wynik (2026-12-21): plansza z linku i wynik do pobicia */
+.board { display: grid; gap: 6px; margin: 14px auto; max-width: 280px; }
+.board span { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 8px; background: var(--panel2); border: 1px solid var(--border); font-weight: 800; font-size: 22px; }
+.score { font-size: 40px; font-weight: 900; margin: 4px 0; }
+.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.cols-5 { grid-template-columns: repeat(5, 1fr); }

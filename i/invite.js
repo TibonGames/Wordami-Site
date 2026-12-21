@@ -1,4 +1,4 @@
-// Wordami – strona zaproszenia /i/?c=KOD. Projekt: Docs/AI/FRIEND_INVITE_LINKS.md §2 i §5.
+// Wordami – strona zaproszenia /invite/KOD (dawniej /i/?c=KOD). Projekt: Docs/AI/FRIEND_INVITE_LINKS.md §2 i §5.
 // Bez analityki i zewnętrznych skryptów. Kod z linku nie jest nigdzie wysyłany – trafia tylko do adresu
 // Google Play (parametr referrer, odczytywany przez grę po instalacji) i do linku intent:// otwierającego grę.
 "use strict";
@@ -73,7 +73,12 @@ const INVITE_TEXT = {
 };
 
 function readCode() {
-  const raw = new URLSearchParams(location.search).get("c");
+  // Od 2026-12-21: krótki adres /invite/KOD (Cloudflare Pages: _redirects podaje tę stronę pod tym adresem); dawniej /i/?c=KOD.
+  const pathMatch = /^\/invite\/([^/]+)\/?$/.exec(location.pathname);
+  let raw = new URLSearchParams(location.search).get("c");
+  if (pathMatch) {
+    try { raw = decodeURIComponent(pathMatch[1]); } catch (e) { raw = ""; }
+  }
   if (raw === null) return { present: false, code: null };
   const code = raw.trim().toUpperCase();
   return { present: true, code: CODE_PATTERN.test(code) ? code : null };

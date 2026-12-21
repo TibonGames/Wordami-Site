@@ -1,0 +1,78 @@
+<!doctype html>
+<!--
+  Wordami – strona wyzwania na wynik https://wordami.app/share/KOD (od 2026-12-21; Cloudflare Pages: funkcja
+  functions/share/[[path]].js podaje tę stronę i wstawia nick i wynik do podglądu linku) oraz dawne
+  https://wordami.app/c/?v=1&m=classic&l=pl&b=LITERY&s=84&w=31&x=8&n=Nick&f=KOD
+  (Docs/AI/SCORE_SHARE.md). Logika i tłumaczenia: challenge.js. Strona pokazuje planszę i wynik do pobicia – NIGDY słów.
+  APP_SUPPORTS_CHALLENGES = false do czasu wydania wersji gry z wyzwaniami (wtedy „Otwórz Wordami” i referrer ch=… do Google Play).
+  Podgląd linku (Open Graph) jest wspólny – crawlery komunikatorów nie uruchamiają JS.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Can you beat my Wordami score?</title>
+  <meta name="description" content="A Wordami challenge: same board, same letters – beat the score.">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.png?v=2" type="image/png" sizes="192x192">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Wordami">
+  <meta property="og:url" content="https://wordami.app/c/">
+  <meta property="og:title" content="Can you beat my Wordami score?">
+  <meta property="og:description" content="Same board, same letters – find more words and beat the score.">
+  <meta property="og:image" content="https://wordami.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="/">Wordami <small>Merry Moth Games</small></a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en">English</button>
+      <button type="button" data-set-lang="pl">Polski</button>
+      <button type="button" data-set-lang="uk">Українська</button>
+      <button type="button" data-set-lang="ro">Română</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <p class="logo" aria-hidden="true">WORDAMI</p>
+    <h1 id="headline">Can you beat my Wordami score?</h1>
+    <p data-i18n="lead">Same board, same letters – find more words and beat the score.</p>
+  </section>
+
+  <!-- wyzwanie: widoczne, gdy dane w linku są poprawne (wypełnia challenge.js) -->
+  <section class="card" id="challenge-card" hidden>
+    <p class="score" id="score"></p>
+    <p class="muted" id="mode" style="margin:0"></p>
+    <div class="board" id="board" aria-hidden="true"></div>
+    <p class="muted" style="margin:0" data-i18n="secret"></p>
+  </section>
+
+  <section class="card">
+    <div class="actions">
+      <a class="btn" id="btn-open" href="#" hidden data-i18n="openButton">Open Wordami</a>
+      <a class="btn" id="btn-play" href="https://play.google.com/store/apps/details?id=com.MerryMothGames.Wordami" data-i18n="playButton">Get it on Google Play</a>
+      <p class="muted" id="after-install" hidden style="margin:0" data-i18n="afterInstall"></p>
+      <p class="muted" id="not-android" hidden style="margin:0" data-i18n="androidOnly"></p>
+      <p class="muted" id="in-app-browser" hidden style="margin:0" data-i18n="inAppBrowser"></p>
+    </div>
+  </section>
+
+  <p class="muted" id="invalid" hidden style="text-align:center" data-i18n="invalid"></p>
+
+  <footer>
+    <a href="/">wordami.app</a> · <a href="/privacy/" data-i18n="privacyLink">Privacy Policy</a>
+  </footer>
+</main>
+<script src="/i18n.js"></script>
+<script src="/share-code.js"></script>
+<script src="/c/challenge.js"></script>
+</body>
+</html>
