@@ -1,38 +1,117 @@
-/* Wordami – wspólne style strony głównej, zaproszenia (/i/) i 404. Kolory jak na /delete-account/ i /privacy/. */
+/* Wordami – wspólne style strony (2026-12-21: wygląd jak w grze – granatowe tło, niebieskie panele z obrysem, pomarańczowe
+   przyciski, nagłówki czcionką gry z konturem). Kolory pobrane ze zrzutów gry. Używają: /, /i/, /c/, 404, /privacy/,
+   /delete-account/. Zasoby: img/ i fonts/ (Screenshots/Branding/_generuj_assety_strony.py w repo gry). */
+@font-face {
+  font-family: "Wordami Game";            /* Liberation Sans – czcionka gry (SIL OFL 1.1, fonts/LiberationSans-OFL.txt) */
+  src: url("/fonts/LiberationSans.ttf") format("truetype");
+  font-display: swap;
+}
 :root {
-  --bg: #1b2738; --panel: #26364d; --panel2: #2f4260; --text: #f2f4f8; --muted: #b9c3d3;
-  --accent: #f07a1a; --accent-hover: #ff8c2e; --border: #3d5272; --focus: #ffd27a; --link: #8cc4ff;
+  --bg-top: #123a66; --bg: #0f2944; --bg-bottom: #091828;
+  --panel: #005c9b; --panel-top: #0a72bd; --rim: #1f8ae0; --outline: #03142a;
+  --orange: #f15e2d; --orange-top: #ff8048; --orange-dark: #8e2a0b;
+  --navy-btn: #0b4f86; --navy-btn-dark: #032644;
+  --text: #ffffff; --heading: #fff4f0; --muted: #cfe3ff; --link: #9fd6ff; --focus: #ffd27a;
+  --game: "Wordami Game", "Liberation Sans", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--text); }
-body { font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+html { background: var(--bg-bottom); }
+body {
+  margin: 0; color: var(--text); min-height: 100vh;
+  font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: radial-gradient(ellipse 120% 70% at 50% 0%, var(--bg-top) 0%, var(--bg) 45%, var(--bg-bottom) 100%) fixed;
+}
+main { max-width: 680px; margin: 0 auto; padding: 18px 16px 40px; }
 a { color: var(--link); }
-header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-.brand { font-weight: 800; font-size: 28px; letter-spacing: .5px; color: var(--text); text-decoration: none; }
-.brand small { display: block; font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
-.lang { display: flex; flex-wrap: wrap; gap: 6px; }
-.lang button { background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 14px; }
-.lang button[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
-.hero { text-align: center; margin: 40px 0 24px; }
-.hero h1 { font-size: 30px; line-height: 1.25; margin: 0 0 12px; }
-.hero p { color: var(--muted); margin: 0 auto; max-width: 30em; }
-.logo { font-size: 44px; font-weight: 900; letter-spacing: 2px; margin: 0 0 8px; }
-.card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin: 20px 0; text-align: center; }
-.actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.btn { display: inline-block; min-width: 260px; max-width: 100%; border: 0; border-radius: 12px; padding: 14px 20px; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; color: #fff; background: var(--accent); }
-.btn:hover { background: var(--accent-hover); }
-.btn.secondary { background: var(--panel2); border: 1px solid var(--border); }
-.btn:focus-visible, .lang button:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.code { font: 800 34px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 6px; margin: 6px 0; user-select: all; }
-.muted { color: var(--muted); font-size: 15px; }
-.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin: 28px 0 0; padding: 0; list-style: none; }
 [hidden] { display: none !important; }
-footer { margin-top: 40px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); padding-top: 16px; text-align: center; }
-/* /c/ – wyzwanie na wynik (2026-12-21): plansza z linku i wynik do pobicia */
+
+/* ---------- nagłówek: logo gry + flagi języków */
+header { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; justify-content: space-between; }
+.brand {
+  /* Logo projektowane na jasnofioletowe tło (og-image.png) – na granacie stoi na plakietce w tym kolorze, z obrysem jak panele gry. */
+  display: inline-block; line-height: 0; padding: 8px 14px 9px; border-radius: 22px;
+  background: linear-gradient(180deg, #8a8ef0 0%, #7579dc 100%);
+  border: 4px solid var(--outline); box-shadow: inset 0 0 0 3px #a9acff, 0 6px 0 var(--outline);
+}
+.brand img { width: 200px; max-width: 50vw; height: auto; display: block; }
+.lang { display: flex; flex-wrap: wrap; gap: 4px; }
+.lang button, .lang a {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; padding: 6px 4px 4px;
+  background: transparent; border: 0; border-radius: 12px; cursor: pointer; text-decoration: none;
+  color: var(--muted); font: 600 12px/1.2 var(--game); opacity: .72; transition: opacity .15s, transform .15s;
+}
+.lang img {
+  width: 36px; height: 24px; display: block; border-radius: 5px; object-fit: cover;
+  box-shadow: 0 0 0 2px var(--outline), 0 3px 0 2px var(--outline);
+}
+.lang button:hover, .lang a:hover { opacity: 1; transform: translateY(-1px); }
+.lang [aria-pressed="true"], .lang [aria-current="true"] { opacity: 1; color: var(--text); }
+.lang [aria-pressed="true"] img, .lang [aria-current="true"] img { box-shadow: 0 0 0 3px var(--orange), 0 3px 0 3px var(--outline); }
+
+/* ---------- nagłówki jak w grze: jasny tekst z ciemnym konturem */
+h1, h2, .logo, .score, .code {
+  font-family: var(--game); font-weight: 700; color: var(--heading);
+  text-shadow: -2px -2px 0 var(--outline), 2px -2px 0 var(--outline), -2px 2px 0 var(--outline), 2px 2px 0 var(--outline),
+               0 -2px 0 var(--outline), 0 2px 0 var(--outline), -2px 0 0 var(--outline), 2px 0 0 var(--outline), 0 5px 0 var(--outline);
+}
+.hero { text-align: center; margin: 34px 0 22px; }
+.hero h1 { font-size: 34px; line-height: 1.2; margin: 0 0 12px; letter-spacing: .3px; }
+.hero p { color: var(--muted); margin: 0 auto; max-width: 30em; }
+.logo { font-size: 64px; letter-spacing: 3px; margin: 0 0 6px; }
+
+/* ---------- panele jak okna w grze */
+.card {
+  position: relative; margin: 22px 0; padding: 22px 20px; text-align: center; border-radius: 26px;
+  background: linear-gradient(180deg, var(--panel-top) 0%, var(--panel) 55%);
+  border: 4px solid var(--outline);
+  box-shadow: inset 0 0 0 3px var(--rim), inset 0 -6px 0 rgba(3, 20, 42, .25), 0 7px 0 var(--outline);
+}
+.card > p:first-child { margin-top: 0; }
+.actions { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+/* ---------- przyciski: pomarańczowy główny, granatowy drugorzędny */
+.btn {
+  display: inline-block; min-width: 260px; max-width: 100%; padding: 14px 24px 15px; cursor: pointer;
+  font: 700 20px/1.2 var(--game); text-align: center; text-decoration: none; text-transform: uppercase; letter-spacing: .5px;
+  color: #fff; border: 4px solid var(--outline); border-radius: 22px;
+  background: linear-gradient(180deg, var(--orange-top) 0%, var(--orange) 60%);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35), inset 0 -5px 0 rgba(142, 42, 11, .45), 0 6px 0 var(--outline);
+  text-shadow: 0 2px 0 var(--orange-dark);
+  transition: transform .08s, box-shadow .08s;
+}
+.btn:hover { filter: brightness(1.06); }
+.btn:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35), inset 0 -5px 0 rgba(142, 42, 11, .45), 0 2px 0 var(--outline); }
+.btn.secondary {
+  background: linear-gradient(180deg, #13649f 0%, var(--navy-btn) 60%); font-size: 17px; text-transform: none;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .18), inset 0 -5px 0 rgba(3, 38, 68, .5), 0 6px 0 var(--outline);
+  text-shadow: 0 2px 0 var(--navy-btn-dark);
+}
+.btn:focus-visible, .lang button:focus-visible, .lang a:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.code { font-size: 40px; letter-spacing: 8px; margin: 8px 0; user-select: all; }
+.score { font-size: 44px; margin: 4px 0; }
+.muted { color: var(--muted); font-size: 15px; }
+
+/* ---------- linki pod panelami */
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 24px; margin: 30px 0 0; padding: 0; list-style: none; font-weight: 600; }
+
+/* ---------- stopka z logotypem Merry Moth */
+footer {
+  margin-top: 44px; padding-top: 22px; text-align: center; color: var(--muted); font-size: 14px;
+  border-top: 2px solid rgba(207, 227, 255, .15);
+}
+footer .studio { display: inline-block; line-height: 0; margin-bottom: 10px; opacity: .92; }
+footer .studio img { width: 150px; height: auto; }
+footer .studio:hover { opacity: 1; }
+
+/* /c/ – stara siatka planszy (nieużywana od 2026-12-21 – strona nie pokazuje planszy) */
 .board { display: grid; gap: 6px; margin: 14px auto; max-width: 280px; }
-.board span { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 8px; background: var(--panel2); border: 1px solid var(--border); font-weight: 800; font-size: 22px; }
-.score { font-size: 40px; font-weight: 900; margin: 4px 0; }
 .cols-3 { grid-template-columns: repeat(3, 1fr); }
 .cols-4 { grid-template-columns: repeat(4, 1fr); }
 .cols-5 { grid-template-columns: repeat(5, 1fr); }
+
+@media (max-width: 480px) {
+  .hero h1 { font-size: 28px; }
+  .lang button, .lang a { min-width: 56px; }
+  header { justify-content: center; }
+}

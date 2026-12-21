@@ -11,7 +11,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <title>Can you beat my Wordami score?</title>
@@ -34,17 +34,16 @@
 <body>
 <main>
   <header>
-    <a class="brand" href="/">Wordami <small>Merry Moth Games</small></a>
+    <a class="brand" href="/"><img src="/img/logo-wordami.png" alt="Wordami" width="230" height="74"></a>
     <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-set-lang="en">English</button>
-      <button type="button" data-set-lang="pl">Polski</button>
-      <button type="button" data-set-lang="uk">Українська</button>
-      <button type="button" data-set-lang="ro">Română</button>
+      <button type="button" data-set-lang="en"><img src="/img/flags/en.svg" alt="" width="36" height="24">English</button>
+      <button type="button" data-set-lang="pl"><img src="/img/flags/pl.svg" alt="" width="36" height="24">Polski</button>
+      <button type="button" data-set-lang="uk"><img src="/img/flags/uk.svg" alt="" width="36" height="24">Українська</button>
+      <button type="button" data-set-lang="ro"><img src="/img/flags/ro.svg" alt="" width="36" height="24">Română</button>
     </div>
   </header>
 
   <section class="hero">
-    <p class="logo" aria-hidden="true">WORDAMI</p>
     <h1 id="headline">Can you beat my Wordami score?</h1>
     <p data-i18n="lead">Same board, same letters – find more words and beat the score.</p>
   </section>
@@ -71,6 +70,8 @@
   <p class="muted" id="invalid" hidden style="text-align:center" data-i18n="invalid"></p>
 
   <footer>
+    <span class="studio"><img src="/img/merrymoth.png" alt="Merry Moth Games" width="150" height="56"></span>
+    <br>
     <a href="/">wordami.app</a> · <a href="/privacy/" data-i18n="privacyLink">Privacy Policy</a>
   </footer>
 </main>
