@@ -69,7 +69,8 @@
       privacyLink: "Polityka prywatności",
       deleteLink: "Usuwanie konta",
       contactLink: "Kontakt",
-      credits: "Słowniki: SJP.PL (CC BY 4.0), ENABLE."
+      credits: "Słowniki: SJP.PL (CC BY 4.0), ENABLE.",
+      debugReset: "Debug: zagraj tę planszę jeszcze raz"
     },
     en: {
       pageTitle: "Wordami – daily board",
@@ -126,7 +127,8 @@
       privacyLink: "Privacy Policy",
       deleteLink: "Account deletion",
       contactLink: "Contact",
-      credits: "Dictionaries: SJP.PL (CC BY 4.0), ENABLE."
+      credits: "Dictionaries: SJP.PL (CC BY 4.0), ENABLE.",
+      debugReset: "Debug: play this board again"
     }
   };
 
@@ -724,6 +726,27 @@
     $("sound-waves").style.display = sound.enabled ? "" : "none";
   }
 
+  // ---------------- debug (TYMCZASOWE, do testów właściciela) ----------------
+  // Tylko z ?debug w adresie (np. https://wordami.app/?debug): przycisk kasuje zapis dzisiejszej planszy bieżącego języka
+  // (wynik i dzień serii) i przeładowuje stronę. Gracze bez ?debug go nie widzą. Usunąć po testach (Docs/AI/WEB_DAILY.md §5).
+  function setupDebugReset() {
+    if (!new URLSearchParams(location.search).has("debug")) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn secondary";
+    b.style.margin = "16px auto";
+    b.style.display = "block";
+    b.dataset.i18n = "debugReset";
+    b.textContent = t("debugReset");
+    b.addEventListener("click", () => {
+      delete store.plays[code + ":" + today];
+      if (!Object.keys(store.plays).some(k => k.endsWith(":" + today))) store.done = store.done.filter(n => n !== today);
+      saveStore();
+      location.reload();
+    });
+    document.querySelector("main.daily").appendChild(b);
+  }
+
   // ---------------- start ----------------
   function rerender() {
     document.title = t("pageTitle");
@@ -758,6 +781,7 @@
     $("btn-share").addEventListener("click", share);
     $("btn-sound").addEventListener("click", () => { sound.toggle(); renderSoundButton(); });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && playing) tick(); });
+    setupDebugReset();
     rerender();
     loadDay();
   });
