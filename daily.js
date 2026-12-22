@@ -15,6 +15,8 @@
   const GROUP_SEL_KEY = "wordami.daily.groupSel";   // ostatnio oglądana grupa
   const GROUP_POSTED_KEY = "wordami.daily.groupPosted";  // „<język>:<nr>” – wynik dnia już wysłany do tabel grup
   const GROUP_POLL_MS = 45000;
+  const ACH_KEY = "wordami.daily.ach";              // zdobyte osiągnięcia: { id: "RRRR-MM-DD" }
+  const ACH_FLAGS_KEY = "wordami.daily.achFlags";   // zdarzenia do osiągnięć: { shared, group, duelWins }
   const HIST_UNPLAYED_KEY = "wordami.daily.histUnplayed";  // „1”/„0” po zmianie przez gracza; brak = reguła domyślna
   const SOUND_KEY = "wordami.daily.sound";
   const TAP_HINT_KEY = "wordami.daily.tapHintNever";
@@ -72,7 +74,46 @@
       words_one: "{count} słowo", words_few: "{count} słowa", words_many: "{count} słów",
       longest: "najdłuższe: {word}",
       breakdown: "Gra {g} ({size}×{size}): {score} pkt",
-      statsTitle: "Garść statystyk o planszy",
+      statsTitle: "Statystyki",
+      statsToday: "Dziś",
+      statsAll: "Ogólne",
+      ptsOfMax: "Punkty: {score} z {max} możliwych ({pct}%)",
+      lengthsTitle: "Słowa według długości",
+      lenHead: "Litery",
+      lenFound: "Twoje",
+      lenTotal: "Na planszy",
+      statDays: "Rozegrane dni",
+      statBestStreak: "Najdłuższa seria",
+      statAvg: "Średni wynik",
+      statBest: "Najlepszy wynik",
+      statMostWords: "Najwięcej słów na planszy",
+      statTotalWords: "Wszystkie znalezione słowa",
+      statLongest: "Najdłuższe słowo",
+      statBestPct: "Najlepszy odsetek słów planszy",
+      achTitle: "Osiągnięcia",
+      achCount: "{n} z {total}",
+      achNew: "Nowe osiągnięcie: {list}",
+      achGot: "Zdobyte {date}",
+      ach_first: "Pierwsza plansza", ach_first_d: "Rozegraj planszę dnia.",
+      ach_days10: "Stały bywalec", ach_days10_d: "Zagraj w 10 różnych dniach.",
+      ach_days50: "Weteran", ach_days50_d: "Zagraj w 50 różnych dniach.",
+      ach_streak3: "Rozgrzewka", ach_streak3_d: "Graj 3 dni z rzędu.",
+      ach_streak7: "Tydzień w formie", ach_streak7_d: "Graj 7 dni z rzędu.",
+      ach_streak30: "Niezłomny", ach_streak30_d: "Graj 30 dni z rzędu.",
+      ach_score150: "Dobry start", ach_score150_d: "Zdobądź 150 pkt na planszy dnia.",
+      ach_score300: "Łowca punktów", ach_score300_d: "Zdobądź 300 pkt na planszy dnia.",
+      ach_score500: "Mistrz planszy", ach_score500_d: "Zdobądź 500 pkt na planszy dnia.",
+      ach_words10: "Dziesiątka", ach_words10_d: "Znajdź 10 słów na planszy dnia.",
+      ach_words20: "Słowotok", ach_words20_d: "Znajdź 20 słów na planszy dnia.",
+      ach_words30: "Chodzący słownik", ach_words30_d: "Znajdź 30 słów na planszy dnia.",
+      ach_long6: "Długie słowo", ach_long6_d: "Ułóż słowo z co najmniej 6 liter.",
+      ach_long8: "Ośmiornica", ach_long8_d: "Ułóż słowo z co najmniej 8 liter.",
+      ach_pct10: "Co dziesiąte słowo", ach_pct10_d: "Znajdź 10% słów planszy.",
+      ach_pct20: "Przeczesana plansza", ach_pct20_d: "Znajdź 20% słów planszy.",
+      ach_group: "Drużyna", ach_group_d: "Załóż grupę dnia albo do niej dołącz.",
+      ach_share: "Posłaniec", ach_share_d: "Udostępnij swój wynik.",
+      ach_duel: "Pojedynek wygrany", ach_duel_d: "Pobij wynik znajomego z udostępnionego linku.",
+      ach_polyglot: "Poliglota", ach_polyglot_d: "Tego samego dnia zagraj plansze w dwóch językach.",
       foundOf: "Znaleziono {found} z {total} słów planszy",
       missedTitle: "Najdłuższe, które umknęły:",
       missedNone: "Żadne dłuższe słowo nie umknęło – brawo!",
@@ -207,7 +248,46 @@
       words_one: "{count} word", words_other: "{count} words",
       longest: "longest: {word}",
       breakdown: "Game {g} ({size}×{size}): {score} pts",
-      statsTitle: "A few stats about the board",
+      statsTitle: "Stats",
+      statsToday: "Today",
+      statsAll: "Overall",
+      ptsOfMax: "Points: {score} of {max} possible ({pct}%)",
+      lengthsTitle: "Words by length",
+      lenHead: "Letters",
+      lenFound: "Yours",
+      lenTotal: "On the board",
+      statDays: "Days played",
+      statBestStreak: "Longest streak",
+      statAvg: "Average score",
+      statBest: "Best score",
+      statMostWords: "Most words on a board",
+      statTotalWords: "All words found",
+      statLongest: "Longest word",
+      statBestPct: "Best share of the board's words",
+      achTitle: "Achievements",
+      achCount: "{n} of {total}",
+      achNew: "New achievement: {list}",
+      achGot: "Unlocked {date}",
+      ach_first: "First board", ach_first_d: "Play a daily board.",
+      ach_days10: "Regular", ach_days10_d: "Play on 10 different days.",
+      ach_days50: "Veteran", ach_days50_d: "Play on 50 different days.",
+      ach_streak3: "Warming up", ach_streak3_d: "Play 3 days in a row.",
+      ach_streak7: "Week on fire", ach_streak7_d: "Play 7 days in a row.",
+      ach_streak30: "Unstoppable", ach_streak30_d: "Play 30 days in a row.",
+      ach_score150: "Good start", ach_score150_d: "Score 150 points on a daily board.",
+      ach_score300: "Point hunter", ach_score300_d: "Score 300 points on a daily board.",
+      ach_score500: "Board master", ach_score500_d: "Score 500 points on a daily board.",
+      ach_words10: "Ten words", ach_words10_d: "Find 10 words on a daily board.",
+      ach_words20: "Word flood", ach_words20_d: "Find 20 words on a daily board.",
+      ach_words30: "Walking dictionary", ach_words30_d: "Find 30 words on a daily board.",
+      ach_long6: "Long word", ach_long6_d: "Make a word of at least 6 letters.",
+      ach_long8: "Octopus", ach_long8_d: "Make a word of at least 8 letters.",
+      ach_pct10: "One in ten", ach_pct10_d: "Find 10% of the board's words.",
+      ach_pct20: "Board sweeper", ach_pct20_d: "Find 20% of the board's words.",
+      ach_group: "Team player", ach_group_d: "Start a daily group or join one.",
+      ach_share: "Messenger", ach_share_d: "Share your score.",
+      ach_duel: "Duel won", ach_duel_d: "Beat a friend's score from a shared link.",
+      ach_polyglot: "Polyglot", ach_polyglot_d: "Play boards in two languages on the same day.",
       foundOf: "You found {found} of {total} words on the board",
       missedTitle: "Longest words you missed:",
       missedNone: "You didn't miss any longer word – well done!",
@@ -363,7 +443,14 @@
       const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}");
       const key = code + ":" + today;
       const entry = h[key] || { n: today, date: day.date, lang: code, boards: day.games.map(g => ({ size: g.w, board: g.board })) };
-      if (score !== undefined) { entry.score = score; entry.words = record().games.reduce((s, st) => s + ((st && st.found) || []).length, 0); }
+      if (score !== undefined) {
+        const found = record().games.flatMap(st => (st && st.found) || []);
+        const all = games.reduce((s, g) => s + g.words.size, 0);
+        entry.score = score;
+        entry.words = found.length;
+        entry.longest = found.reduce((a, w) => Array.from(w).length > Array.from(a).length ? w : a, "");
+        entry.pct = all ? Math.round(found.length / all * 1000) / 10 : 0;
+      }
       h[key] = entry;
       const keys = Object.keys(h);
       if (keys.length > 800) keys.sort((a, b) => h[a].n - h[b].n).slice(0, keys.length - 800).forEach(k => delete h[k]);
@@ -929,6 +1016,11 @@
 
     const totalWords = games.reduce((s, g) => s + g.words.size, 0);
     $("res-found").textContent = t("foundOf", { found: found.length.toLocaleString(locale()), total: totalWords.toLocaleString(locale()) });
+    const maxPts = games.reduce((s, g) => s + (g.maxPoints || 0), 0);
+    $("res-pts").hidden = !maxPts;
+    if (maxPts) $("res-pts").textContent = t("ptsOfMax", { score: total.toLocaleString(locale()), max: maxPts.toLocaleString(locale()),
+      pct: (Math.round(total / maxPts * 1000) / 10).toLocaleString(locale()) });
+    renderLengths(found, games.flatMap(g => Array.from(g.words)));
     const foundSet = new Set(found);
     const missed = [];
     games.forEach(g => g.words.forEach(w => { if (!foundSet.has(w) && Array.from(w).length >= MISSED_MIN_LEN) missed.push(w); }));
@@ -942,8 +1034,12 @@
 
     setupAppButtons(resultIsFresh ? "daily_result" : "daily_played");
     const streak = C.streak(store.done, today);
+    if (dayDone()) rememberBoard(total);   // uzupełnia wpis historii (najdłuższe słowo, odsetek) także dla gier sprzed tej wersji
     renderHistory(streak);
     renderChallenge();
+    renderOverall();
+    renderStatsRange();
+    updateAchievements(animate && resultIsFresh);
     renderGroups();
     if (animate) groupsOnResult();
     const nick = $("nick");
@@ -966,6 +1062,93 @@
         return b;
       }));
     }
+  }
+
+  // ---------------- statystyki: dziś / ogólne ----------------
+  let statsRange = "today";
+  function renderStatsRange() {
+    $("stats-today").hidden = statsRange !== "today";
+    $("stats-all").hidden = statsRange !== "all";
+    for (const b of $("stats-range").querySelectorAll("button")) b.classList.toggle("on", b.dataset.r === statsRange);
+  }
+  function renderLengths(found, all) {
+    const rows = C.lengthBreakdown(found, all, day.minLen).filter(r => r.total > 0);
+    const tbl = $("res-lengths");
+    const head = el("tr"), mine = el("tr"), tot = el("tr");
+    head.append(el("th", "", t("lenHead")), ...rows.map(r => el("th", "", r.len + (r.plus ? "+" : ""))));
+    mine.append(el("th", "", t("lenFound")), ...rows.map(r => el("td", r.found ? "has" : "", String(r.found))));
+    tot.append(el("th", "", t("lenTotal")), ...rows.map(r => el("td", "", String(r.total))));
+    tbl.replaceChildren(head, mine, tot);
+  }
+  // Wskaźniki z zapisu przeglądarki: historia plansz (wynik, słowa, najdłuższe słowo, odsetek) + słowa z ostatnich 40 dni.
+  function achFlags() { try { return JSON.parse(localStorage.getItem(ACH_FLAGS_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function setAchFlag(name, value) {
+    const f = achFlags();
+    f[name] = value === undefined ? (f[name] || 0) + 1 : value;
+    try { localStorage.setItem(ACH_FLAGS_KEY, JSON.stringify(f)); } catch (e) { /* brak */ }
+    if (screen === "result") updateAchievements(true);
+  }
+  function overallMetrics() {
+    let h = {};
+    try { h = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}"); } catch (e) { /* brak */ }
+    const played = Object.values(h).filter(e => e && e.score !== undefined && !e.sample);
+    const longestOf = list => list.reduce((a, w) => Array.from(w || "").length > Array.from(a).length ? w : a, "");
+    const recent = Object.values(store.plays).flatMap(p => (p.games || []).flatMap(st => (st && st.done && st.found) || []));
+    const longest = longestOf(played.map(e => e.longest).concat(recent));
+    const perDay = {};
+    for (const e of played) (perDay[e.n] = perDay[e.n] || new Set()).add(e.lang);
+    const f = achFlags();
+    const sum = played.reduce((a, e) => a + e.score, 0);
+    return {
+      boards: played.length,
+      days: new Set(store.done).size,
+      bestStreak: bestStreak(),
+      avg: played.length ? Math.round(sum / played.length) : 0,
+      bestScore: played.reduce((a, e) => Math.max(a, e.score), 0),
+      bestWords: played.reduce((a, e) => Math.max(a, e.words || 0), 0),
+      totalWords: played.reduce((a, e) => a + (e.words || 0), 0),
+      longestWord: longest, longest: Array.from(longest).length,
+      bestPct: played.reduce((a, e) => Math.max(a, e.pct || 0), 0),
+      langsOneDay: Object.values(perDay).reduce((a, set) => Math.max(a, set.size), 0),
+      group: (f.group || myGroups().length) ? 1 : 0, shared: f.shared ? 1 : 0, duelWins: f.duelWins || 0
+    };
+  }
+  function renderOverall() {
+    const m = overallMetrics(), n = v => v.toLocaleString(locale());
+    const rows = [["statDays", n(m.days)], ["statBestStreak", tp("days", m.bestStreak)], ["statAvg", t("points", { score: n(m.avg) })],
+      ["statBest", t("points", { score: n(m.bestScore) })], ["statMostWords", n(m.bestWords)], ["statTotalWords", n(m.totalWords)],
+      ["statLongest", m.longestWord ? upperFor(m.longestWord, code) : "–"], ["statBestPct", m.bestPct.toLocaleString(locale()) + "%"]];
+    $("my-stats").replaceChildren(...rows.map(([k, v]) => { const d = el("div", "stat"); d.append(el("dt", "", t(k)), el("dd", "", v)); return d; }));
+  }
+  function updateAchievements(announce) {
+    let unlocked = {};
+    try { unlocked = JSON.parse(localStorage.getItem(ACH_KEY) || "{}") || {}; } catch (e) { /* brak */ }
+    const r = C.evaluateAchievements(overallMetrics(), unlocked, new Date().toISOString().slice(0, 10));
+    if (r.fresh.length) try { localStorage.setItem(ACH_KEY, JSON.stringify(r.unlocked)); } catch (e) { /* brak */ }
+    const got = r.list.filter(a => a.done).length;
+    $("ach-count").textContent = t("achCount", { n: got, total: r.list.length });
+    $("ach-grid").replaceChildren(...r.list.map(a => {
+      const li = el("li", "ach tier" + a.tier + (a.done ? "" : " locked") + (announce && r.fresh.includes(a.id) ? " new" : ""));
+      const medal = el("span", "medal");
+      medal.append(el("span", "icon", a.icon));
+      const txt = el("div", "achtext");
+      txt.append(el("b", "", t("ach_" + a.id)), el("span", "desc", t("ach_" + a.id + "_d")));
+      if (!a.done && a.target > 1) {
+        const bar = el("span", "bar"), fill = el("i");
+        fill.style.width = Math.round(a.cur / a.target * 100) + "%";
+        bar.append(fill);
+        const u = a.id.startsWith("pct") ? "%" : "";
+        txt.append(bar, el("span", "prog", a.cur.toLocaleString(locale()) + u + " / " + a.target.toLocaleString(locale()) + u));
+      }
+      li.title = a.done ? t("achGot", { date: new Date(a.at + "T12:00:00").toLocaleDateString(locale()) }) : t("ach_" + a.id + "_d");
+      li.append(medal, txt);
+      return li;
+    }));
+    const note = $("ach-new");
+    if (announce && r.fresh.length) {
+      note.textContent = "\u{1F3C5} " + t("achNew", { list: r.fresh.map(id => t("ach_" + id)).join(", ") });
+      note.hidden = false;
+    } else if (!announce) note.hidden = true;
   }
 
   // Seria i poprzednie plansze (historia z localStorage; dzisiejsza plansza pomijana). Klik → układ planszy, wynik, słowa.
@@ -1191,6 +1374,12 @@
       const tot = dayTotals(), pts = n => t("points", { score: n.toLocaleString(locale()) });
       vs.textContent = t("challengeVs", { me: pts(tot.score), nick: fs.nick, score: pts(fs.score) });
       vs.className = "vsline " + (tot.score > fs.score ? "win" : tot.score < fs.score ? "lose" : "");
+      const duelKey = code + ":" + today;
+      if (tot.score > fs.score && dayDone() && achFlags().duelDay !== duelKey) {
+        const f = achFlags();
+        f.duelWins = (f.duelWins || 0) + 1; f.duelDay = duelKey;
+        try { localStorage.setItem(ACH_FLAGS_KEY, JSON.stringify(f)); } catch (e) { /* brak */ }
+      }
     }
     $("challenge-hint").textContent = t("challengeHint");
   }
@@ -1223,10 +1412,11 @@
     const box = $("share-box");
     const mobile = isAndroid || isIOS;
     if (mobile && navigator.share) {
-      try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+      try { await navigator.share({ text }); setAchFlag("shared", 1); return; } catch (e) { if (e && e.name === "AbortError") return; }
     }
     try {
       await navigator.clipboard.writeText(text);
+      setAchFlag("shared", 1);
       box.hidden = true;
       showShareStatus(t("copied"));
     } catch (e) {
@@ -1402,6 +1592,7 @@
     $("group-name").value = "";
     groupFormOpen = false;
     addGroup(r.body);
+    setAchFlag("group", 1);
     await postScoreIfNeeded();
     await refreshGroup();
     showShareStatus(t("groupCreated"), "group-status");
@@ -1443,6 +1634,7 @@
     const r = await groupCall("POST", { action: "join", pid, nick: nickForServer(), code: invite.code });
     if (r.status === 200) {
       addGroup(r.body);
+      setAchFlag("group", 1);
       try { history.replaceState(null, "", "/"); } catch (e) { /* brak */ }
       if (screen === "result") groupsOnResult();
     } else if (r.status === 409) invite.error = "groupFull";
@@ -1518,6 +1710,7 @@
     b.dataset.i18n = "debugReset";
     b.addEventListener("click", () => {
       delete store.plays[code + ":" + today];
+      try { localStorage.removeItem(ACH_KEY); localStorage.removeItem(ACH_FLAGS_KEY); } catch (e) { /* brak */ }
       if (!Object.keys(store.plays).some(k => k.endsWith(":" + today))) store.done = store.done.filter(n => n !== today);
       saveStore();
       location.reload();
@@ -1644,6 +1837,8 @@
         if (pid) { await groupCall("POST", { action: "nick", pid, nick: nickForServer() }); refreshGroup(); }
       }, 1200);
     });
+    for (const b of $("stats-range").querySelectorAll("button"))
+      b.addEventListener("click", () => { statsRange = b.dataset.r; renderStatsRange(); });
     $("group-form").addEventListener("submit", createGroup);
     $("btn-group-invite").addEventListener("click", inviteToGroup);
     $("btn-group-leave").addEventListener("click", leaveGroup);

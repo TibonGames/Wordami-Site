@@ -29,11 +29,11 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/daily.css?v=17">
+  <link rel="stylesheet" href="/daily.css?v=18">
   <script src="/i18n.js" defer></script>
-  <script src="/daily-core.js?v=17" defer></script>
+  <script src="/daily-core.js?v=18" defer></script>
   <script src="/daily/config.js" defer></script>
-  <script src="/daily.js?v=17" defer></script>
+  <script src="/daily.js?v=18" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -123,6 +123,7 @@
       <h1 class="title" id="res-title"></h1>
       <p class="scorebadge" id="res-score"></p>
       <p class="stats" id="res-stats"></p>
+      <p class="achnew" id="ach-new" hidden></p>
       <div class="otherlang" id="otherlang" hidden></div>
       </div>
     </div>
@@ -178,12 +179,22 @@
           <textarea class="sharebox" id="share-box" readonly hidden></textarea>
         </div>
       </section>
-      <section class="panel">
-        <h2 data-i18n="statsTitle">A few stats about the board</h2>
-        <ul class="breakdown" id="res-breakdown" hidden></ul>
-        <p class="stats" id="res-found"></p>
-        <p class="stats" id="res-missed-title"></p>
-        <div class="missed" id="res-missed"></div>
+      <!-- statystyki: dziś (ta plansza) / ogólne (wszystkie dni z tej przeglądarki) -->
+      <section class="panel" id="stats-panel">
+        <h2 data-i18n="statsTitle">Stats</h2>
+        <div class="seg" id="stats-range">
+          <button type="button" data-r="today" data-i18n="statsToday">Today</button><button type="button" data-r="all" data-i18n="statsAll">Overall</button>
+        </div>
+        <div id="stats-today">
+          <ul class="breakdown" id="res-breakdown" hidden></ul>
+          <p class="stats" id="res-found"></p>
+          <p class="stats" id="res-pts"></p>
+          <p class="stats lenhead" data-i18n="lengthsTitle">Words by length</p>
+          <table class="lengths" id="res-lengths"></table>
+          <p class="stats" id="res-missed-title"></p>
+          <div class="missed" id="res-missed"></div>
+        </div>
+        <div id="stats-all" hidden><dl class="mystats" id="my-stats"></dl></div>
       </section>
       <p class="note" id="streak-app" hidden></p>
     </aside>
@@ -197,6 +208,11 @@
           <p class="muted tight" id="not-android" hidden data-i18n="androidOnly"></p>
           <p class="muted tight" id="in-app-browser" hidden data-i18n="inAppBrowser"></p>
         </div>
+      </section>
+      <!-- osiągnięcia: wyszarzone do odblokowania (daily-core.js ACHIEVEMENTS, zapis wordami.daily.ach) -->
+      <section class="panel achpanel" id="ach-panel">
+        <h2><span data-i18n="achTitle">Achievements</span> <span class="achcount" id="ach-count"></span></h2>
+        <ul class="achgrid" id="ach-grid"></ul>
       </section>
     </div>
   </section>

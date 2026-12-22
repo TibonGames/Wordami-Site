@@ -199,7 +199,51 @@
     return Math.max(1, n - ((wd + 6) % 7));
   }
 
-  const api = { isOffensive, sanitizeGroupName, GROUP_CODE_RE, weekStart, encodeChallenge, decodeChallenge, mergeChallenge, sanitizeNick, heatCounts, emojiGrid, CHALLENGE_MAX, keySeed, decodeWords, dayNumber, msToNextDay, pointsFor, isAdjacent, findPath, percentBelow, histogram, streak,
+  // ---------- osiągnięcia (WEB_DAILY.md §4g) ----------
+  // metric = nazwa wskaźnika liczonego przez stronę z zapisu w przeglądarce; tier 1–3 = brąz / srebro / złoto (kolor medalu).
+  const ACHIEVEMENTS = [
+    { id: "first", metric: "days", target: 1, tier: 1, icon: "\u{1F3AF}" },
+    { id: "days10", metric: "days", target: 10, tier: 2, icon: "\u{1F4C5}" },
+    { id: "days50", metric: "days", target: 50, tier: 3, icon: "\u{1F5D3}\uFE0F" },
+    { id: "streak3", metric: "bestStreak", target: 3, tier: 1, icon: "\u{1F525}" },
+    { id: "streak7", metric: "bestStreak", target: 7, tier: 2, icon: "\u{1F525}" },
+    { id: "streak30", metric: "bestStreak", target: 30, tier: 3, icon: "\u{1F525}" },
+    { id: "score150", metric: "bestScore", target: 150, tier: 1, icon: "\u2B50" },
+    { id: "score300", metric: "bestScore", target: 300, tier: 2, icon: "\u{1F31F}" },
+    { id: "score500", metric: "bestScore", target: 500, tier: 3, icon: "\u{1F4AB}" },
+    { id: "words10", metric: "bestWords", target: 10, tier: 1, icon: "\u{1F4DD}" },
+    { id: "words20", metric: "bestWords", target: 20, tier: 2, icon: "\u{1F4DA}" },
+    { id: "words30", metric: "bestWords", target: 30, tier: 3, icon: "\u{1F9E0}" },
+    { id: "long6", metric: "longest", target: 6, tier: 1, icon: "\u{1F4CF}" },
+    { id: "long8", metric: "longest", target: 8, tier: 3, icon: "\u{1F419}" },
+    { id: "pct10", metric: "bestPct", target: 10, tier: 2, icon: "\u{1F9E9}" },
+    { id: "pct20", metric: "bestPct", target: 20, tier: 3, icon: "\u{1F48E}" },
+    { id: "group", metric: "group", target: 1, tier: 1, icon: "\u{1F465}" },
+    { id: "share", metric: "shared", target: 1, tier: 1, icon: "\u{1F4E3}" },
+    { id: "duel", metric: "duelWins", target: 1, tier: 2, icon: "\u2694\uFE0F" },
+    { id: "polyglot", metric: "langsOneDay", target: 2, tier: 2, icon: "\u{1F30D}" }
+  ];
+  // unlocked: { id: "RRRR-MM-DD" } – raz zdobyte zostaje (nawet gdy stary zapis zniknie). Zwraca listę do pokazania i nowe id.
+  function evaluateAchievements(metrics, unlocked, date) {
+    const got = Object.assign({}, unlocked || {}), fresh = [];
+    const list = ACHIEVEMENTS.map(a => {
+      const cur = Math.max(0, Number(metrics && metrics[a.metric]) || 0);
+      if (!got[a.id] && cur >= a.target) { got[a.id] = date; fresh.push(a.id); }
+      return { id: a.id, tier: a.tier, icon: a.icon, target: a.target, cur: Math.min(cur, a.target), done: !!got[a.id], at: got[a.id] || null };
+    });
+    return { list, fresh, unlocked: got };
+  }
+  // Słowa wg długości (3, 4, …, 8+): ile znalezionych i ile na planszy.
+  function lengthBreakdown(found, all, minLen) {
+    const lo = Math.max(1, minLen || 3), hi = 8, rows = [];
+    for (let len = lo; len <= hi; len++) rows.push({ len, plus: len === hi, found: 0, total: 0 });
+    const bucket = w => rows[Math.min(hi, Math.max(lo, Array.from(w).length)) - lo];
+    for (const w of all) bucket(w).total++;
+    for (const w of found) bucket(w).found++;
+    return rows;
+  }
+
+  const api = { ACHIEVEMENTS, evaluateAchievements, lengthBreakdown, isOffensive, sanitizeGroupName, GROUP_CODE_RE, weekStart, encodeChallenge, decodeChallenge, mergeChallenge, sanitizeNick, heatCounts, emojiGrid, CHALLENGE_MAX, keySeed, decodeWords, dayNumber, msToNextDay, pointsFor, isAdjacent, findPath, percentBelow, histogram, streak,
     validateDay, MAX_GAMES_PER_DAY, MIN_SIZE, MAX_SIZE };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.WordamiDailyCore = api;
