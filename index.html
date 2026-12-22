@@ -29,15 +29,20 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/daily.css">
+  <link rel="stylesheet" href="/daily.css?v=3">
   <script src="/i18n.js" defer></script>
-  <script src="/daily-core.js?v=2" defer></script>
+  <script src="/daily-core.js?v=3" defer></script>
   <script src="/daily/config.js" defer></script>
-  <script src="/daily.js?v=2" defer></script>
+  <script src="/daily.js?v=3" defer></script>
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="/"><img src="/img/logo-wordami.png" alt="Wordami" width="230" height="74"></a>
+  <!-- czas do nowej planszy – zegar cyfrowy (każda cyfra w kapsułce) -->
+  <div class="nextclock" aria-live="off">
+    <span class="nc-label" data-i18n="nextBoardLabel">New board in</span>
+    <span class="nc-digits" id="nc-digits"></span>
+  </div>
   <div class="right">
     <a class="get-app" id="header-app" href="https://play.google.com/store/apps/details?id=com.MerryMothGames.Wordami" data-i18n="getApp">Get the app</a>
     <!-- teksty strony gry są na razie PL i EN (UK/RO po przeglądzie tekstów – Docs/AI/WEB_DAILY.md) -->
@@ -56,69 +61,98 @@
     <p class="muted" id="loading-text" data-i18n="loading">Loading the board…</p>
   </section>
 
-  <!-- przed grą: plansza zakryta, zasady, „Graj” -->
-  <section class="screen" id="s-intro" hidden>
-    <h1 class="title" id="intro-title">Daily board</h1>
-    <p class="meta" id="intro-meta"></p>
-    <p class="note" id="friend-note" hidden></p>
-    <p class="note" id="sofar" hidden></p>
-    <div class="boardlang" id="intro-boardlang" role="group" aria-label="Dictionary"></div>
-    <div class="boardwrap"><div class="dboard" id="intro-board" aria-hidden="true"></div></div>
-    <ul class="rules" id="rules"></ul>
-    <button class="btn" type="button" id="btn-start" data-i18n="startButton">Play</button>
+  <!-- przed grą: kapsułki planszy, „Graj” nad zakrytą planszą; zasady w panelu obok -->
+  <section class="screen cols" id="s-intro" hidden>
+    <div class="col-main">
+      <h1 class="title" id="intro-title">Daily board</h1>
+      <div class="caps" id="intro-caps"></div>
+      <p class="note" id="friend-note" hidden></p>
+      <p class="note" id="sofar" hidden></p>
+      <div class="boardlang" id="intro-boardlang" role="group" aria-label="Dictionary"></div>
+      <button class="btn" type="button" id="btn-start" data-i18n="startButton">Play</button>
+      <div class="boardwrap"><div class="dboard" id="intro-board" aria-hidden="true"></div></div>
+    </div>
+    <aside class="col-side">
+      <section class="panel">
+        <h2 data-i18n="howTo">How to play</h2>
+        <ul class="rules" id="rules"></ul>
+      </section>
+    </aside>
   </section>
 
   <!-- runda -->
-  <section class="screen" id="s-play" hidden>
-    <div class="hud">
-      <span class="timer" id="timer" aria-live="off">2:30</span>
-      <span class="gameof" id="gameof"></span>
-      <span class="pts" id="score">0</span>
-      <button class="iconbtn" type="button" id="btn-sound" aria-pressed="true" aria-label="Sound">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sound-waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-      </button>
+  <section class="screen cols" id="s-play" hidden>
+    <div class="col-main">
+      <div class="hud">
+        <div class="timecap" id="timecap">
+          <svg class="ring" id="timer-svg" aria-hidden="true"><rect class="ring-track"/><rect class="ring-bar" id="timer-ring" pathLength="100"/></svg>
+          <span class="timer" id="timer" aria-live="off">2:30</span>
+        </div>
+        <span class="bigpts" id="score">0</span>
+        <button class="iconbtn" type="button" id="btn-sound" aria-pressed="true" aria-label="Sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sound-waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="gameof" id="gameof"></p>
+      <p class="current" id="current" aria-live="polite"></p>
+      <div class="boardwrap" id="boardwrap">
+        <svg class="edge-ring" id="board-svg" aria-hidden="true"><rect class="ring-bar" id="board-ring" pathLength="100"/></svg>
+        <div class="dboard" id="board"></div>
+        <svg class="trail" id="trail" aria-hidden="true"><path id="trail-line" d=""/><line id="trail-cursor" x1="0" y1="0" x2="0" y2="0"/></svg>
+        <div class="countdown" id="countdown" hidden></div>
+      </div>
+      <button class="hold" type="button" id="btn-finish"><span class="fill"></span><span data-i18n="holdToFinish">Hold to finish</span></button>
     </div>
-    <p class="current" id="current" aria-live="polite"></p>
-    <div class="boardwrap" id="boardwrap">
-      <div class="dboard" id="board"></div>
-      <svg class="trail" id="trail" aria-hidden="true"><polyline id="trail-line" points=""/></svg>
-      <div class="countdown" id="countdown" hidden></div>
-    </div>
-    <button class="hold" type="button" id="btn-finish"><span class="fill"></span><span data-i18n="holdToFinish">Hold to finish</span></button>
-    <ul class="found" id="found" aria-label="Found words"></ul>
+    <aside class="col-side">
+      <section class="panel tiphint" id="tap-hint" hidden>
+        <button class="x" type="button" id="tap-hint-close" aria-label="Close">×</button>
+        <p data-i18n="tapHint">Words are easiest to make by dragging across the letters.</p>
+        <label class="never"><input type="checkbox" id="tap-hint-never"> <span data-i18n="tapHintNever">Don't show again</span></label>
+      </section>
+      <section class="panel">
+        <h2 data-i18n="foundWordsTitle">Found words</h2>
+        <ul class="found" id="found" aria-label="Found words"></ul>
+      </section>
+    </aside>
   </section>
 
-  <!-- wynik dnia -->
-  <section class="screen" id="s-result" hidden>
-    <p class="timeup" id="res-head"></p>
-    <h1 class="title" id="res-title"></h1>
-    <p class="bigscore" id="res-score"></p>
-    <p class="stats" id="res-stats"></p>
-    <ul class="breakdown" id="res-breakdown" hidden></ul>
-    <p class="stats" id="res-found"></p>
-    <p class="stats" id="res-missed-title"></p>
-    <div class="missed" id="res-missed"></div>
-    <div class="compare">
-      <p class="pct" id="res-pct"></p>
-      <svg class="hist" id="res-hist" viewBox="0 0 360 96" role="img"></svg>
-      <p class="muted small" data-i18n="botsNote"></p>
-    </div>
-    <button class="btn" type="button" id="btn-share" data-i18n="shareButton">Share score</button>
-    <p class="muted" id="share-status" hidden></p>
-    <textarea class="sharebox" id="share-box" readonly hidden></textarea>
-    <p class="note" id="streak-app" hidden></p>
-    <section class="card appcard">
-      <h2 data-i18n="appTitle">Fancy another round?</h2>
-      <p data-i18n="appBody">In the Wordami app you can play as many rounds as you like.</p>
-      <div class="actions">
-        <a class="btn" id="btn-play" href="https://play.google.com/store/apps/details?id=com.MerryMothGames.Wordami" data-i18n="playButton">Get it on Google Play</a>
-        <p class="muted" id="not-android" hidden style="margin:0" data-i18n="androidOnly"></p>
-        <p class="muted" id="in-app-browser" hidden style="margin:0" data-i18n="inAppBrowser"></p>
+  <!-- wynik dnia: najważniejsze na środku, statystyki i zachęta do aplikacji obok -->
+  <section class="screen cols" id="s-result" hidden>
+    <div class="col-main">
+      <p class="timeup" id="res-head"></p>
+      <h1 class="title" id="res-title"></h1>
+      <p class="scorebadge" id="res-score"></p>
+      <p class="stats" id="res-stats"></p>
+      <div class="compare">
+        <p class="pct" id="res-pct"></p>
+        <svg class="hist" id="res-hist" viewBox="0 0 360 96" role="img"></svg>
+        <p class="muted small" data-i18n="botsNote"></p>
       </div>
-    </section>
-    <div class="otherlang" id="otherlang" hidden></div>
-    <p class="stats" id="res-next"></p>
-    <p class="stats" id="res-streak"></p>
+      <button class="btn small" type="button" id="btn-share" data-i18n="shareButton">Share score</button>
+      <p class="muted" id="share-status" hidden></p>
+      <textarea class="sharebox" id="share-box" readonly hidden></textarea>
+    </div>
+    <aside class="col-side">
+      <section class="panel">
+        <h2 data-i18n="statsTitle">A few stats about the board</h2>
+        <ul class="breakdown" id="res-breakdown" hidden></ul>
+        <p class="stats" id="res-found"></p>
+        <p class="stats" id="res-missed-title"></p>
+        <div class="missed" id="res-missed"></div>
+        <p class="stats" id="res-streak"></p>
+      </section>
+      <p class="note" id="streak-app" hidden></p>
+      <section class="panel appcard">
+        <h2 data-i18n="appTitle">Fancy another round?</h2>
+        <p data-i18n="appBody">In the Wordami app you can play as many rounds as you like.</p>
+        <div class="actions">
+          <a class="btn" id="btn-play" href="https://play.google.com/store/apps/details?id=com.MerryMothGames.Wordami" data-i18n="playButton">Get it on Google Play</a>
+          <p class="muted tight" id="not-android" hidden data-i18n="androidOnly"></p>
+          <p class="muted tight" id="in-app-browser" hidden data-i18n="inAppBrowser"></p>
+        </div>
+      </section>
+      <div class="otherlang" id="otherlang" hidden></div>
+    </aside>
   </section>
 </main>
 
@@ -129,7 +163,12 @@
     <a href="/delete-account/" data-i18n="deleteLink">Account deletion</a>
     <a href="mailto:support@merrymoth.com" data-i18n="contactLink">Contact</a>
   </div>
-  <span class="credits" data-i18n="credits">Dictionaries: SJP.PL (CC BY 4.0), ENABLE.</span>
+  <!-- słowniki gry: strony list UK/RO na wordami.app (MPL 1.1), SJP.PL – strona źródła (wordami.app nie ma osobnej strony PL ani EN) -->
+  <span class="credits"><span data-i18n="dictionaries">Dictionaries</span>:
+    <a href="https://sjp.pl/sl/growy/" rel="noopener">SJP.PL</a> (CC BY 4.0) ·
+    ENABLE ·
+    <a href="/dictionaries/uk/" data-i18n="dictUk">Ukrainian</a> ·
+    <a href="/dictionaries/ro/" data-i18n="dictRo">Romanian</a></span>
 </footer>
 </body>
 </html>
