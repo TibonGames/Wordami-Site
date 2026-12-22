@@ -123,9 +123,9 @@ h1.title { font-size: 28px; margin: 8px 0 6px; }
 
 /* ---------- pasek rundy: zegar z boku, duże punkty na środku */
 .hud { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 4px auto 0; width: max(250px, min(94vw, 500px)); }
-.timecap { justify-self: start; position: relative; padding: 7px 16px; box-shadow: 0 3px 0 var(--outline); border-radius: 999px; border: 3px solid var(--outline);
+.timecap { justify-self: start; position: relative; padding: 6px 18px 7px; box-shadow: 0 3px 0 var(--outline); border-radius: 999px; border: 3px solid var(--outline);
   background: linear-gradient(180deg, #13649f 0%, var(--navy-btn) 60%); }
-.timer { font: 700 24px/1 var(--game); font-variant-numeric: tabular-nums; color: #fff; }
+.timer { font: 700 42px/1 var(--game); font-variant-numeric: tabular-nums; color: #fff; }
 .timer.warn { color: var(--orange-top); }
 .bigpts { font: 700 64px/1 var(--game); color: #fff; text-shadow: -3px -3px 0 var(--outline), 3px -3px 0 var(--outline), -3px 3px 0 var(--outline),
   3px 3px 0 var(--outline), 0 6px 0 var(--outline); font-variant-numeric: tabular-nums; }
@@ -203,6 +203,8 @@ footer .credits { display: block; margin-top: 8px; font-size: 12px; }
   .nextclock { order: 3; width: 100%; flex-direction: row; justify-content: center; gap: 8px; }
   .nc-digits .dg { width: 20px; height: 28px; border-radius: 7px; } .nc-digits .dg span { font-size: 16px; }
   .bigpts { font-size: 52px; }
+  .timer { font-size: 32px; }
+  .timecap { padding: 5px 13px 6px; }
 }
 
 /* ---------- ramka głównego podsumowania wyniku */
