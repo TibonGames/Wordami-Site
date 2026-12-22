@@ -29,11 +29,11 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/daily.css?v=6">
+  <link rel="stylesheet" href="/daily.css?v=7">
   <script src="/i18n.js" defer></script>
-  <script src="/daily-core.js?v=6" defer></script>
+  <script src="/daily-core.js?v=7" defer></script>
   <script src="/daily/config.js" defer></script>
-  <script src="/daily.js?v=6" defer></script>
+  <script src="/daily.js?v=7" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -76,9 +76,7 @@
           <div class="hud">
             <div class="timecap"><span class="timer" id="timer" aria-live="off">2:30</span></div>
             <div class="ptsbox"><span class="bigpts" id="score">0</span><span class="plus" id="plus" aria-hidden="true"></span></div>
-            <button class="iconbtn" type="button" id="btn-sound" aria-pressed="true" aria-label="Sound">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sound-waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-            </button>
+            <span class="hudspacer"></span>
           </div>
           <p class="gameof" id="gameof"></p>
           <p class="current" id="current" aria-live="polite"></p>
@@ -93,6 +91,9 @@
       </div>
       <div class="underboard">
         <div class="boardlang" id="intro-boardlang" role="group" aria-label="Dictionary"></div>
+        <button class="iconbtn" type="button" id="btn-sound" aria-pressed="true" aria-label="Sound">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sound-waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+            </button>
         <button class="hold" type="button" id="btn-finish" hidden><span class="fill"></span><span data-i18n="holdToFinish">Hold to finish</span></button>
       </div>
     </div>

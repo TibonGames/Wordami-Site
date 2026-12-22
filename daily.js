@@ -12,6 +12,9 @@
   const TAP_HINT_KEY = "wordami.daily.tapHintNever";
   const DESIGN_KEY = "wordami.daily.design";      // wybrane warianty wyglądu ekranów (przełącznik z ?debug)
   const DESIGN_VARIANTS = ["a", "b", "c", "d"];
+  // skórki kostek (style w daily.css „SKÓRKI KOSTEK”; kolejność = nazwy w tekście „skins”)
+  const SKINS = ["brand", "blue", "neon", "kenney-blue", "kenney-box", "kenney-brown", "kenney-marble", "kenney-metal", "kenney-solid",
+    "kenney-wood", "kenney-yellow"];
   const HOLD_MS = 1000;
   const SHUFFLE_MS = 120;                         // jak GridVisual.letterShuffleInterval w grze (0,12 s)
   const WARN_MS = 15000;                          // od tylu ms do końca linia czasu wokół planszy jest pomarańczowa
@@ -95,6 +98,8 @@
       designIntro: "Przed rundą",
       designPlay: "Runda",
       designResult: "Wynik",
+      designSkin: "Kostki",
+      skins: "Marka (białe) | Niebieskie jak w aplikacji | Ciemne neonowe | Kenney: niebieskie | Kenney: skrzynka | Kenney: brązowe | Kenney: marmur | Kenney: metal | Kenney: żółte | Kenney: drewno | Kenney: żółta ramka",
       designLegend: "A – niebieskie panele · B – same ramki · C – granat z pomarańczowym akcentem · D – fiolet jak lobby w grze. Wybór działa tylko w tej przeglądarce."
     },
     en: {
@@ -170,6 +175,8 @@
       designIntro: "Before the round",
       designPlay: "Round",
       designResult: "Result",
+      designSkin: "Tiles",
+      skins: "Brand (white) | Blue like the app | Dark neon | Kenney: blue | Kenney: box | Kenney: brown | Kenney: marble | Kenney: metal | Kenney: yellow | Kenney: wood | Kenney: yellow frame",
       designLegend: "A – blue panels · B – frames only · C – navy with orange accent · D – purple like the game lobby. The choice applies to this browser only."
     }
   };
@@ -1010,12 +1017,13 @@
   // ---------------- warianty wyglądu (do wyboru przez właściciela) ----------------
   // body[data-v] = wariant bieżącego ekranu; style w daily.css („WARIANTY WYGLĄDU”). Domyślnie A; wybór z przełącznika
   // (tylko ?debug / #debug) zapisany w localStorage tej przeglądarki. Po decyzji: zostawić wybrane style, resztę usunąć.
-  let design = { intro: "a", play: "a", result: "a" };
+  let design = { intro: "a", play: "a", result: "a", skin: "brand" };
   try { Object.assign(design, JSON.parse(localStorage.getItem(DESIGN_KEY) || "{}")); } catch (e) { /* domyślne */ }
   function designKey() { return screen === "result" ? "result" : screen === "game" ? gameState : "intro"; }
   function applyDesign() {
     const v = design[designKey()];
     document.body.dataset.v = DESIGN_VARIANTS.includes(v) ? v : "a";
+    document.body.dataset.skin = SKINS.includes(design.skin) ? design.skin : "brand";
     const box = document.querySelector(".designer");
     if (box) for (const row of box.querySelectorAll(".row")) {
       row.classList.toggle("now", row.dataset.key === designKey());
@@ -1053,6 +1061,21 @@
       row.append(name, opts);
       box.appendChild(row);
     }
+    // skórka kostek – wspólna dla wszystkich ekranów
+    const skinRow = el("div", "row");
+    const skinName = el("span", "", t("designSkin"));
+    skinName.dataset.i18n = "designSkin";
+    const sel = el("select");
+    const names = t("skins").split("|").map(x => x.trim());
+    SKINS.forEach((k, i) => { const o = el("option", "", names[i] || k); o.value = k; sel.appendChild(o); });
+    sel.value = SKINS.includes(design.skin) ? design.skin : "brand";
+    sel.addEventListener("change", () => {
+      design.skin = sel.value;
+      try { localStorage.setItem(DESIGN_KEY, JSON.stringify(design)); } catch (e) { /* tylko na tę wizytę */ }
+      applyDesign();
+    });
+    skinRow.append(skinName, sel);
+    box.appendChild(skinRow);
     const legend = el("p", "legend", t("designLegend"));
     legend.dataset.i18n = "designLegend";
     box.appendChild(legend);

@@ -234,3 +234,32 @@ body[data-v="d"] .tiphint, body[data-v="d"] .note { background: rgba(40, 10, 80,
   #s-result .col-main2 { grid-column: 2; grid-row: 2; }
   #s-result .col-left, #s-result .col-side { grid-row: 1 / span 2; }
 }
+
+/* ---------- głośnik w rogu pod planszą */
+.underboard { position: relative; width: max(250px, var(--bw, 470px)); margin: 0 auto; max-width: 100%; }
+#s-game .underboard { --bw: min(94vw, 470px, calc(100svh - 250px)); }
+@media (min-width: 900px) { #s-game .underboard { --bw: min(500px, calc(100svh - 320px)); } }
+.underboard .iconbtn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+
+/* ---------- SKÓRKI KOSTEK (2026-12-22, do wyboru przez właściciela – przełącznik z ?debug). body[data-skin].
+   brand – białe płytki marki (domyślna); blue – niebieskie jak w aplikacji (makieta sklepu „Klasyczny”); neon – ciemne z jasnymi
+   literami (CSS); kenney-* – puste kafelki Kenney „Letter tiles” (CC0, img/tiles/, licencja img/tiles/kenney-LICENSE.txt). */
+body[data-skin="blue"] .tile { background: linear-gradient(180deg, #2aa0f0 0%, #0a7fd6 100%); color: #fff; border-radius: 10%;
+  box-shadow: inset 0 -0.08em 0 rgba(3, 20, 42, .35), 0 0.08em 0 var(--outline); }
+body[data-skin="neon"] .tile { background: #0d1630; color: #7fe3ff; border-radius: 16%; box-shadow: inset 0 0 0 2px #2f5fd0, 0 0 10px rgba(127, 227, 255, .25);
+  text-shadow: 0 0 10px rgba(127, 227, 255, .8); }
+body[data-skin^="kenney-"] .tile { background-color: transparent; background-size: 100% 100%; border-radius: 6%; box-shadow: 0 0.08em 0 rgba(3, 20, 42, .55); }
+body[data-skin="kenney-blue"] .tile { background-image: url("/img/tiles/kenney-blue.webp"); color: #fff; }
+body[data-skin="kenney-box"] .tile { background-image: url("/img/tiles/kenney-box.webp"); color: #2b2f36; }
+body[data-skin="kenney-brown"] .tile { background-image: url("/img/tiles/kenney-brown.webp"); color: #f6e7cc; }
+body[data-skin="kenney-marble"] .tile { background-image: url("/img/tiles/kenney-marble.webp"); color: #3c3c46; }
+body[data-skin="kenney-metal"] .tile { background-image: url("/img/tiles/kenney-metal.webp"); color: #f2f2f2; }
+body[data-skin="kenney-solid"] .tile { background-image: url("/img/tiles/kenney-solid.webp"); color: #4a3200; }
+body[data-skin="kenney-wood"] .tile { background-image: url("/img/tiles/kenney-wood.webp"); color: #fbeed4; }
+body[data-skin="kenney-yellow"] .tile { background-image: url("/img/tiles/kenney-yellow.webp"); color: #2b2f36; }
+/* zaznaczenie i trafienie w każdej skórce: pomarańczowa / zielona nakładka nad tłem kostki */
+body[data-skin]:not([data-skin="brand"]) .tile.on { color: #fff; box-shadow: inset 0 0 0 999px rgba(245, 130, 22, .72); text-shadow: none; }
+body[data-skin]:not([data-skin="brand"]) .tile.shuffle { opacity: .75; }
+body[data-skin]:not([data-skin="brand"]) .tile.blank { color: transparent; text-shadow: none; }
+.designer select { width: 100%; padding: 4px 6px; border-radius: 8px; border: 2px solid var(--outline); background: var(--navy-btn); color: #fff;
+  font: 700 13px var(--game); }
