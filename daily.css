@@ -490,8 +490,7 @@ body[data-skin]:not([data-skin="brand"]) .tile.blank { color: transparent; text-
 .brandtext span { color: #F58216; }
 .topbar .brand.brand-die:hover img { transform: rotate(-6deg); transition: transform .2s; }
 @media (max-width: 899px) { .topbar .brand.brand-die img { width: 46px; } .brandtext { font-size: 34px; } }
-/* separator pod nagłówkiem: ciemna linia + pomarańczowy akcent (wariant C) */
+/* separator pod nagłówkiem: delikatna ciemnogranatowa linia (żłobienie: ciemna kreska + ledwie widoczny jasny refleks) */
 .topbar { position: relative; padding-bottom: 14px; }
-.topbar::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px;
-  background: linear-gradient(90deg, transparent 0%, rgba(241, 94, 45, .75) 18%, rgba(241, 94, 45, .75) 82%, transparent 100%);
-  box-shadow: 0 2px 0 rgba(3, 20, 42, .9); }
+.topbar::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; border-radius: 2px;
+  background: rgba(3, 20, 42, .85); box-shadow: 0 1px 0 rgba(255, 255, 255, .04); }
