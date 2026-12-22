@@ -53,8 +53,9 @@ main.daily { max-width: 1200px; padding: 6px 12px 24px; }
 .panel h2 { font-size: 20px; margin: 0 0 8px; }
 .panel .stats { text-align: left; }
 h1.title { font-size: 28px; margin: 8px 0 6px; }
-.rules { margin: 0; padding-left: 1.1em; color: var(--text); font-size: 15px; }
-.rules li { margin: 5px 0; }
+.rules { margin: 0; padding-left: 1.1em; color: var(--text); font-size: 17px; line-height: 1.4; }
+.rules li { margin: 8px 0; }
+.rules .hl { color: var(--orange-top); font-weight: 700; }
 .note { background: rgba(0, 92, 155, .55); border: 2px solid var(--rim); border-radius: 14px; padding: 8px 12px; margin: 8px auto; font-size: 15px; max-width: 30em; }
 .muted.tight { margin: 0; }
 
@@ -72,7 +73,9 @@ h1.title { font-size: 28px; margin: 8px 0 6px; }
   font: 700 14px/1.3 var(--game); cursor: pointer; }
 .boardlang button[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, var(--orange-top) 0%, var(--orange) 60%); }
 /* „Graj” na środku zakrytej planszy – znika po kliknięciu */
-.btn.startover { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; min-width: 200px; }
+.btn.startover { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; min-width: 0;
+  width: 70%; padding: 4.5cqw 2cqw 5cqw; font-size: 13cqw; line-height: 1.05; border-radius: 7cqw; border-width: max(3px, 1cqw); }
+.btn.startover.long { font-size: 7cqw; padding: 4cqw 2cqw 4.5cqw; }
 .btn.startover:active { transform: translate(-50%, calc(-50% + 4px)); }
 .topzone { min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; }
 .underboard { min-height: 44px; display: flex; justify-content: center; align-items: center; }
@@ -416,3 +419,6 @@ body[data-skin]:not([data-skin="brand"]) .tile.blank { color: transparent; text-
 #stats-today .lenhead { margin-top: 8px; }
 .boardsec { margin-top: 12px; padding-top: 4px; border-top: 2px solid rgba(255, 255, 255, .14); }
 .boardsec h3 { font: 700 16px/1.3 var(--game); margin: 8px 0 4px; }
+/* przed „Graj”: plansza lekko rozmyta i przygaszona – odsłania się po kliknięciu */
+.dboard { transition: filter .35s ease, opacity .35s ease; }
+.boardwrap.veiled .dboard { filter: blur(5px) saturate(.8); opacity: .75; }

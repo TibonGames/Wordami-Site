@@ -48,12 +48,12 @@
       timeLabel: "Czas rundy: {time}",
       boardLang: "Słownik:",
       howTo: "Jak grać",
-      rule1: "Przeciągaj palcem albo myszą po sąsiednich literach – także po skosie.",
-      rule2: "Słowo ma co najmniej {min} litery, a każdej kostki użyjesz w nim raz.",
-      rule3: "Dłuższe słowa dają więcej punktów.",
-      rule4: "Możesz też klikać kolejne litery – kliknij ostatnią jeszcze raz, by zatwierdzić słowo.",
-      rule5: "Jedna plansza dziennie – ta sama dla wszystkich.",
-      ruleMulti: "Dziś {count} plansze – liczy się suma punktów.",
+      rule1: "Przeciągaj palcem albo myszą po *sąsiednich literach* – także *po skosie*.",
+      rule2: "Słowo ma *co najmniej {min} litery*, a *każdej kostki* użyjesz w nim *raz*.",
+      rule3: "*Dłuższe słowa* dają *więcej punktów*.",
+      rule4: "Możesz też *klikać kolejne litery* – kliknij ostatnią jeszcze raz, by *zatwierdzić słowo*.",
+      rule5: "*Jedna plansza dziennie* – *ta sama dla wszystkich*.",
+      ruleMulti: "Dziś *{count} plansze* – liczy się *suma punktów*.",
       startButton: "Graj",
       nextGameButton: "Następna plansza",
       soFar: "Dotychczas: {score} pkt",
@@ -231,12 +231,12 @@
       timeLabel: "Round time: {time}",
       boardLang: "Dictionary:",
       howTo: "How to play",
-      rule1: "Drag your finger or mouse across neighbouring letters – diagonals count too.",
-      rule2: "A word has at least {min} letters and uses each tile once.",
-      rule3: "Longer words score more.",
-      rule4: "You can also click letters one by one – click the last one again to submit the word.",
-      rule5: "One board a day – the same for everyone.",
-      ruleMulti: "{count} boards today – your total counts.",
+      rule1: "Drag your finger or mouse across *neighbouring letters* – *diagonals* count too.",
+      rule2: "A word has *at least {min} letters* and uses *each tile once*.",
+      rule3: "*Longer words* score *more*.",
+      rule4: "You can also *click letters one by one* – click the last one again to *submit the word*.",
+      rule5: "*One board a day* – *the same for everyone*.",
+      ruleMulti: "*{count} boards* today – your *total* counts.",
       startButton: "Play",
       nextGameButton: "Next board",
       soFar: "So far: {score} pts",
@@ -555,6 +555,7 @@
     $("pre").hidden = state !== "intro";
     $("hudwrap").hidden = state !== "play";
     $("btn-start").hidden = state !== "intro";
+    $("boardwrap").classList.toggle("veiled", state === "intro");   // plansza lekko rozmyta do kliknięcia „Graj”
     $("btn-finish").hidden = state !== "play";
     if (state === "play") $("intro-boardlang").hidden = true;
     $("nextclock").hidden = state === "play";   // w trakcie rundy zegar do nowej planszy rozprasza
@@ -573,7 +574,12 @@
   function renderRules() {
     const rules = [t("rule1"), t("rule2", { min: day.minLen }), t("rule3"), t("rule4"), t("rule5")];
     if (games.length > 1) rules.push(t("ruleMulti", { count: games.length }));
-    $("rules").replaceChildren(...rules.map(r => el("li", "", r)));
+    // *tekst* w tłumaczeniu = wyróżnione słowa (span.hl), bez innerHTML
+    $("rules").replaceChildren(...rules.map(r => {
+      const li = el("li");
+      r.split("*").forEach((part, i) => { if (part) li.append(i % 2 ? el("span", "hl", part) : document.createTextNode(part)); });
+      return li;
+    }));
   }
   function renderIntro() {
     const g = introGame, count = games.length;
@@ -585,6 +591,7 @@
     $("sofar").hidden = g === 0;
     $("sofar").textContent = t("soFar", { score: soFar.toLocaleString(locale()) });
     $("btn-start").textContent = g === 0 ? t("startButton") : t("nextGameButton");
+    $("btn-start").classList.toggle("long", g > 0);
     const fn = $("friend-note");
     fn.hidden = !friend || g > 0;
     const fs = friendScore();
