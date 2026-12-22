@@ -109,9 +109,13 @@
       groupEmpty: "Na razie tylko Ty – zaproś znajomych.",
       groupOtherLang: "Ta grupa porównuje wyniki z planszy {lang}.",
       groupCreated: "Grupa założona – zaproś znajomych.",
-      groupInviteText: "Dołącz do mojej grupy „{name}” w Wordami – jedna plansza słów dziennie i wspólna tabela wyników: {url}",
+      groupInviteText: "Dołącz do mojej grupy „{name}” w Wordami (słownik: {lang}) – jedna plansza słów dziennie i wspólna tabela wyników: {url}",
+      groupLang: "Słownik: {lang}",
+      groupLangTitle: "Grupa porównuje wyniki z plansz dnia ze słownikiem: {lang}",
+      groupCreateLang: "Grupa będzie porównywać plansze ze słownikiem: {lang} (jak teraz wybrany). Język grupy nie zmienia się później.",
+      lang_pl: "polski", lang_en: "angielski", lang_uk: "ukraiński", lang_ro: "rumuński",
       groupInviteCopied: "Skopiowano link do grupy – wklej go znajomym.",
-      groupInvited: "Zaproszenie do grupy „{name}” – zagraj planszę dnia, a Twój wynik trafi do tabeli grupy.",
+      groupInvited: "Zaproszenie do grupy „{name}” (słownik: {lang}) – zagraj planszę dnia, a Twój wynik trafi do tabeli grupy.",
       groupJoined: "Dołączono do grupy „{name}”.",
       groupNotFound: "Nie znaleziono tej grupy – może została usunięta. Planszę dnia możesz zagrać i tak.",
       groupFull: "Ta grupa jest już pełna (50 osób).",
@@ -241,9 +245,13 @@
       groupEmpty: "Just you so far – invite your friends.",
       groupOtherLang: "This group compares scores on the {lang} board.",
       groupCreated: "Group created – invite your friends.",
-      groupInviteText: "Join my group “{name}” in Wordami – one word board a day and a shared score table: {url}",
+      groupInviteText: "Join my group “{name}” in Wordami ({lang} dictionary) – one word board a day and a shared score table: {url}",
+      groupLang: "Dictionary: {lang}",
+      groupLangTitle: "This group compares daily-board scores with the {lang} dictionary",
+      groupCreateLang: "The group will compare boards with the {lang} dictionary (the one selected now). A group's language can't be changed later.",
+      lang_pl: "Polish", lang_en: "English", lang_uk: "Ukrainian", lang_ro: "Romanian",
       groupInviteCopied: "Group link copied – paste it to your friends.",
-      groupInvited: "You're invited to the group “{name}” – play the daily board and your score joins the group table.",
+      groupInvited: "You're invited to the group “{name}” ({lang} dictionary) – play the daily board and your score joins the group table.",
       groupJoined: "You joined the group “{name}”.",
       groupNotFound: "That group wasn't found – it may have been deleted. You can still play the daily board.",
       groupFull: "This group is already full (50 people).",
@@ -483,7 +491,7 @@
     } else if (friend) fn.textContent = friend.n === today ? t("friendSame") : t("friendOther");
     if (invite && (invite.name || invite.error) && g === 0) {
       fn.hidden = false;
-      fn.textContent = invite.error ? t(invite.error) : t("groupInvited", { name: invite.name });
+      fn.textContent = invite.error ? t(invite.error) : t("groupInvited", { name: invite.name, lang: langName(invite.lang) });
     }
     renderBoardLang($("intro-boardlang"), g === 0 && !record().games.some(st => st && st.start));
     current = g;
@@ -1268,6 +1276,13 @@
     return list.find(g => g.code === sel) || list[0] || null;
   }
   function selectGroup(c) { try { localStorage.setItem(GROUP_SEL_KEY, c); } catch (e) { /* brak */ } }
+  function langName(l) { return ORDER.includes(l) ? t("lang_" + l) : String(l || "").toUpperCase(); }
+  function flagImg(l) {
+    const i = el("img", "gflag");
+    if (!ORDER.includes(l)) { i.hidden = true; return i; }
+    i.src = "/img/flags/" + l + ".svg"; i.alt = ""; i.width = 18; i.height = 12;
+    return i;
+  }
   function nickForServer() { const n = myNick(); return n === t("anon") ? "" : n; }
 
   async function groupCall(method, data) {
@@ -1319,11 +1334,20 @@
     box.hidden = groupApi !== "ok";
     if (box.hidden) return;
     const list = myGroups(), g = selectedGroup(), data = g && groupData[g.code];
-    $("group-title").textContent = g ? g.name : t("groupTitle");
+    const title = $("group-title");
+    title.textContent = g ? g.name : t("groupTitle");
+    if (g && g.lang) {
+      const badge = el("span", "glang");
+      badge.title = t("groupLangTitle", { lang: langName(g.lang) });
+      badge.append(flagImg(g.lang), document.createTextNode(t("groupLang", { lang: langName(g.lang) })));
+      title.append(badge);
+    }
     const tabs = $("group-tabs");
     tabs.hidden = list.length < 2;
     tabs.replaceChildren(...(list.length < 2 ? [] : list.map(x => {
-      const b = el("button", x.code === (g && g.code) ? "on" : "", x.name);
+      const b = el("button", x.code === (g && g.code) ? "on" : "");
+      b.append(flagImg(x.lang), document.createTextNode(x.name));
+      b.title = t("groupLangTitle", { lang: langName(x.lang) });
       b.type = "button";
       b.addEventListener("click", () => { selectGroup(x.code); renderGroups(); refreshGroup(); });
       return b;
@@ -1370,6 +1394,7 @@
     const form = $("group-form");
     form.hidden = !(!g || groupFormOpen);
     $("group-name").placeholder = t("groupNamePlaceholder");
+    $("group-create-lang").replaceChildren(flagImg(code), document.createTextNode(t("groupCreateLang", { lang: langName(code) })));
     $("btn-group-new").hidden = !g || groupFormOpen;
     $("btn-group-leave").hidden = !g;
   }
@@ -1394,7 +1419,7 @@
     const g = selectedGroup();
     if (!g) return;
     const url = "https://wordami.app/g/" + g.code;
-    const text = t("groupInviteText", { name: g.name, url });
+    const text = t("groupInviteText", { name: g.name, url, lang: langName(g.lang) });
     if ((isAndroid || isIOS) && navigator.share) {
       try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; }
     }
