@@ -427,3 +427,11 @@ body[data-skin]:not([data-skin="brand"]) .tile.blank { color: transparent; text-
 .boardwrap.veiled .dboard { filter: blur(5px) saturate(.8); opacity: .75; }
 /* ramka planszy = ciemnogranatowy pas (6 px) we wszystkich wariantach; pasek czasu biegnie na zewnątrz planszy */
 #boardwrap { --board-rim: #03142a; box-shadow: inset 0 0 0 6px var(--board-rim), 0 6px 0 var(--outline); border-color: var(--outline); }
+/* „Jak grać” → „– zobacz punktację –” rozsuwa tabelę punktów za długość słowa */
+.scoringbtn { display: block; margin: 6px auto 0; font: 700 15px/1.3 var(--game); color: var(--orange-top); text-decoration: none; }
+.scoringbtn:hover { color: #fff; }
+.scoringwrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+.scoringwrap.open { grid-template-rows: 1fr; }
+.scoringwrap > div { overflow: hidden; min-height: 0; }
+.scoring { margin-top: 8px; font-size: 15px; }
+.scoring td { background: rgba(3, 20, 42, .45); font: 700 15px var(--game); color: var(--orange-top); padding: 5px 0; }

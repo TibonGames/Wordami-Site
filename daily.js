@@ -49,11 +49,14 @@
       timeLabel: "Czas rundy: {time}",
       boardLang: "Słownik:",
       howTo: "Jak grać",
-      rule1: "Przeciągaj palcem albo myszą po *sąsiednich literach* – także *po skosie*.",
-      rule2: "Słowo ma *co najmniej {min} litery*, a *każdej kostki* użyjesz w nim *raz*.",
-      rule3: "*Dłuższe słowa* dają *więcej punktów*.",
-      rule4: "Możesz też *klikać kolejne litery* – kliknij ostatnią jeszcze raz, by *zatwierdzić słowo*.",
-      rule5: "*Jedna plansza dziennie* – *ta sama dla wszystkich*.",
+      rule1: "Układaj słowa *przeciągając* palcem/myszą po sąsiednich kostkach z literami – także *po skosie*.",
+      rule2: "Słowo ma *co najmniej {min} litery*",
+      rule3: "W słowie, każdej *kostki* możesz użyć tylko *raz*",
+      rule4: "*Dłuższe słowa* dają więcej punktów.",
+      scoringShow: "– zobacz punktację –",
+      scoringHide: "– ukryj punktację –",
+      scoringLetters: "Litery",
+      scoringPoints: "Punkty",
       ruleMulti: "Dziś *{count} plansze* – liczy się *suma punktów*.",
       startButton: "Graj",
       nextGameButton: "Następna plansza",
@@ -233,11 +236,14 @@
       timeLabel: "Round time: {time}",
       boardLang: "Dictionary:",
       howTo: "How to play",
-      rule1: "Drag your finger or mouse across *neighbouring letters* – *diagonals* count too.",
-      rule2: "A word has *at least {min} letters* and uses *each tile once*.",
-      rule3: "*Longer words* score *more*.",
-      rule4: "You can also *click letters one by one* – click the last one again to *submit the word*.",
-      rule5: "*One board a day* – *the same for everyone*.",
+      rule1: "Make words by *dragging* your finger/mouse across neighbouring letter tiles – *diagonals* count too.",
+      rule2: "A word has *at least {min} letters*",
+      rule3: "Within a word, you can use each *tile* only *once*",
+      rule4: "*Longer words* score more points.",
+      scoringShow: "– see scoring –",
+      scoringHide: "– hide scoring –",
+      scoringLetters: "Letters",
+      scoringPoints: "Points",
       ruleMulti: "*{count} boards* today – your *total* counts.",
       startButton: "Play",
       nextGameButton: "Next board",
@@ -575,7 +581,7 @@
     setRings(1, false);
   }
   function renderRules() {
-    const rules = [t("rule1"), t("rule2", { min: day.minLen }), t("rule3"), t("rule4"), t("rule5")];
+    const rules = [t("rule1"), t("rule2", { min: day.minLen }), t("rule3"), t("rule4")];
     if (games.length > 1) rules.push(t("ruleMulti", { count: games.length }));
     // *tekst* w tłumaczeniu = wyróżnione słowa (span.hl), bez innerHTML
     $("rules").replaceChildren(...rules.map(r => {
@@ -583,6 +589,23 @@
       r.split("*").forEach((part, i) => { if (part) li.append(i % 2 ? el("span", "hl", part) : document.createTextNode(part)); });
       return li;
     }));
+    renderScoring();
+  }
+  // „– zobacz punktację –”: tabela punktów za długość słowa z pliku dnia (day.points), np. 3–4: 10 … 8+: 110
+  let scoringOpen = false;
+  function renderScoring() {
+    const pts = day.points || [];
+    const cols = [];
+    let last = Math.max(day.minLen, pts.length - 1);
+    while (last > day.minLen && pts[last - 1] === pts[last]) last--;   // od tej długości punkty się nie zmieniają → „8+”
+    for (let len = day.minLen; len <= last; len++) cols.push({ label: len + (len === last && last < 25 ? "+" : ""), pts: C.pointsFor(len, pts) });
+    const head = el("tr"), row = el("tr");
+    head.append(el("th", "", t("scoringLetters")), ...cols.map(c => el("th", "", c.label)));
+    row.append(el("th", "", t("scoringPoints")), ...cols.map(c => el("td", "", String(c.pts))));
+    $("scoring").replaceChildren(head, row);
+    $("btn-scoring").textContent = t(scoringOpen ? "scoringHide" : "scoringShow");
+    $("btn-scoring").setAttribute("aria-expanded", String(scoringOpen));
+    $("scoring-wrap").classList.toggle("open", scoringOpen);
   }
   function renderIntro() {
     const g = introGame, count = games.length;
@@ -1904,6 +1927,7 @@
       renderVibrateButton();
     });
     $("tap-hint-close").addEventListener("click", closeTapHint);
+    $("btn-scoring").addEventListener("click", () => { scoringOpen = !scoringOpen; renderScoring(); });
     $("nick").addEventListener("input", () => {
       try { localStorage.setItem(NICK_KEY, C.sanitizeNick($("nick").value)); } catch (e) { /* tylko na tę wizytę */ }
       renderChallenge();
