@@ -95,6 +95,7 @@
       notPlayed: "nierozegrana",
       historyFound: "Twoje słowa:",
       historyNoWords: "Szczegóły słów są pamiętane przez 40 dni.",
+      historySample: "(przykład – debug)",
       streakApp: "{days} z rzędu! Aplikacja zapisuje Twoje rekordy tygodnia, miesiąca i roku.",
       otherLang: "Zagraj też planszę dnia w innym języku:",
       privacyLink: "Polityka prywatności",
@@ -182,6 +183,7 @@
       notPlayed: "not played",
       historyFound: "Your words:",
       historyNoWords: "Word details are kept for 40 days.",
+      historySample: "(sample – debug)",
       streakApp: "{days} in a row! The app keeps your weekly, monthly and yearly records.",
       otherLang: "Also play today's board in another language:",
       privacyLink: "Privacy Policy",
@@ -308,6 +310,7 @@
       return;
     }
     rememberBoard();
+    if (debugSamples) loadDebugHistory();
     route();
   }
 
@@ -333,7 +336,7 @@
     for (const s of ["loading", "game", "result"]) $("s-" + s).hidden = s !== name;
     if (name !== "game") $("nextclock").hidden = false;
     applyDesign();
-    if (name !== "loading") requestAnimationFrame(alignPanels);
+    if (name !== "loading") requestAnimationFrame(() => { alignPanels(); alignClock(); });
   }
 
   // Ekran gry ma dwa stany: „intro” (tytuł, kapsułki, zakryta plansza z „Graj” na środku, wybór słownika pod planszą)
@@ -862,8 +865,8 @@
     $("hist-best").textContent = best > 0 ? t("bestStreak", { days: tp("days", best) }) : "";
     let h = {};
     try { h = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}"); } catch (e) { /* brak */ }
-    const entries = Object.keys(h).map(k => Object.assign({ key: k }, h[k])).filter(e => e.n !== today || e.lang !== code)
-      .filter(e => e.n < today || e.lang !== code).sort((a, b) => b.n - a.n || a.lang.localeCompare(b.lang)).slice(0, 30);
+    for (const e of debugHistory) if (!h[e.key]) h[e.key] = e;
+    const entries = Object.keys(h).map(k => Object.assign({ key: k }, h[k])).filter(e => e.sample || e.lang !== code || e.n < today).sort((a, b) => b.n - a.n || a.lang.localeCompare(b.lang)).slice(0, 30);
     const list = $("hist-list");
     if (!entries.length) {
       list.replaceChildren(el("li", "histempty", t("historyEmpty")));
@@ -876,7 +879,8 @@
       b.type = "button";
       b.setAttribute("aria-expanded", String(openHistory === e.key));
       const date = new Date(e.date + "T12:00:00").toLocaleDateString(locale(), { day: "numeric", month: "numeric" });
-      const label = el("span", "", t("historyItem", { n: e.n, date }) + (availableLangs().length > 1 || e.lang !== code ? " · " + e.lang.toUpperCase() : ""));
+      const label = el("span", "", t("historyItem", { n: e.n, date }) + (availableLangs().length > 1 || e.lang !== code ? " · " + e.lang.toUpperCase() : "") +
+        (e.sample ? " " + t("historySample") : ""));
       const pts = e.score !== undefined ? el("span", "pts", t("points", { score: e.score.toLocaleString(locale()) })) : el("span", "none", t("notPlayed"));
       b.append(label, pts);
       b.addEventListener("click", () => { openHistory = openHistory === e.key ? null : e.key; renderHistory(streak); });
@@ -895,7 +899,7 @@
       det.appendChild(mb);
     }
     if (open.score !== undefined) det.appendChild(el("p", "", t("points", { score: open.score.toLocaleString(locale()) }) + " · " + tp("words", open.words || 0)));
-    const rec = store.plays[open.key];
+    const rec = store.plays[open.key] || (open.sample ? { games: [{ found: open.found }] } : null);
     const words = rec ? rec.games.flatMap(st => (st && st.found) || []) : null;
     if (words && words.length) {
       det.appendChild(el("p", "stats", t("historyFound")));
@@ -903,6 +907,28 @@
       words.slice().sort((a, b) => Array.from(b).length - Array.from(a).length).forEach(w => box.appendChild(el("span", "chip " + chipClass(Array.from(w).length), upperFor(w, open.lang))));
       det.appendChild(box);
     } else if (open.score !== undefined) det.appendChild(el("p", "stats small", t("historyNoWords")));
+  }
+  // TYMCZASOWE (?debug): przykładowe poprzednie plansze – prawdziwe układy z plików dni 2–7, wymyślone wyniki i słowa
+  // (ok. 15% słów planszy). Tylko w pamięci, nic nie trafia do localStorage. Usunąć razem z przełącznikiem debug.
+  let debugHistory = [], debugSamples = false;
+  async function loadDebugHistory() {
+    const out = [];
+    for (let k = 2; k <= 7; k++) {
+      try {
+        const res = await fetch("/daily/" + code + "/" + k + ".json");
+        if (!res.ok) continue;
+        const d = await res.json();
+        const words = C.decodeWords(d.games[0].words, code, k, 0);
+        const found = words.filter((w, i) => (i + k) % (4 + k % 4) === 0).slice(0, 12 + 3 * k);
+        const score = found.reduce((s, w) => s + C.pointsFor(Array.from(w).length, d.points), 0);
+        const played = k !== 4; // jedna „nierozegrana” dla podglądu
+        out.push({ key: code + ":sample" + k, n: k, date: d.date,
+          lang: code, boards: d.games.map(g => ({ size: g.w, board: g.board })), sample: true,
+          score: played ? score : undefined, words: played ? found.length : undefined, found: played ? found : [] });
+      } catch (e) { /* pomijamy */ }
+    }
+    debugHistory = out;
+    if (screen === "result") renderHistory(C.streak(store.done, today));
   }
   const upperFor = (w, lang) => w.toLocaleUpperCase(["pl", "uk", "ro"].includes(lang) ? lang : "en");
 
@@ -948,6 +974,18 @@
     label.setAttribute("text-anchor", x < 20 ? "start" : x > W - 20 ? "end" : "middle");
     label.textContent = t("you");
     svg.appendChild(label);
+  }
+
+  // Zegar zawsze dokładnie nad środkiem środkowej kolumny (pomiar zamiast zgadywania – zoom, czcionki, szerokości elementów).
+  function alignClock() {
+    const clock = $("nextclock");
+    clock.style.transform = "";
+    if (!window.matchMedia("(min-width: 900px)").matches) return;
+    const sc = document.querySelector("section.screen:not([hidden]) .col-main");
+    if (!sc) return;
+    const m = sc.getBoundingClientRect(), c = clock.getBoundingClientRect();
+    const dx = (m.left + m.width / 2) - (c.left + c.width / 2);
+    if (Math.abs(dx) > 0.5) clock.style.transform = "translateX(" + dx.toFixed(1) + "px)";
   }
 
   // ---------------- zegar do nowej planszy (u góry strony) ----------------
@@ -1196,10 +1234,12 @@
     $("btn-sound").addEventListener("click", () => { sound.toggle(); renderSoundButton(); });
     $("tap-hint-close").addEventListener("click", closeTapHint);
     document.addEventListener("visibilitychange", () => { if (!document.hidden && playing) tick(); });
+    window.addEventListener("resize", () => alignClock());
     window.addEventListener("resize", () => { if (screen === "game") { fitRings(); alignPanels(); if (path.length) drawPath(); } });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => alignPanels());
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { alignPanels(); alignClock(); });
     setupDebugReset();
     setupDesignSwitcher();
+    if (new URLSearchParams(location.search).has("debug") || location.hash === "#debug") debugSamples = true;
     applyDesign();
     rerender();
     renderClock();
