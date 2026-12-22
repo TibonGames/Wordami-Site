@@ -45,7 +45,6 @@ main.daily { max-width: 1200px; padding: 6px 12px 24px; }
   .col-main { grid-column: 2; grid-row: 1; }
   .col-left { grid-column: 1; grid-row: 1; justify-self: end; width: 100%; max-width: 330px; }
   .col-side { grid-column: 3; grid-row: 1; width: 100%; max-width: 360px; }
-  #s-result .col-side { margin-top: 8px; }
 }
 .panel.fit { overflow-y: auto; }
 .panel { position: relative; text-align: left; padding: 14px 16px; border-radius: 22px; border: 4px solid var(--outline);
@@ -253,7 +252,6 @@ body[data-v="d"] .tiphint, body[data-v="d"] .note { background: rgba(40, 10, 80,
 .compare .small { margin: 8px 0 0; }
 #s-result .col-main2 .appcard { max-width: none; margin-top: 0; }
 @media (min-width: 900px) {
-  #s-result .col-left { margin-top: 8px; }
   #s-result .col-main2 { grid-column: 2; grid-row: 2; }
   #s-result .col-left, #s-result .col-side { grid-row: 1 / span 2; }
 }
@@ -410,7 +408,7 @@ body[data-skin]:not([data-skin="brand"]) .tile.blank { color: transparent; text-
 .mystats dd { margin: 2px 0 0; font: 700 16px/1.2 var(--game); overflow-wrap: anywhere; }
 .achnew { margin: 10px auto 0; padding: 6px 14px; border-radius: 999px; background: #1f8a4c; border: 2px solid var(--outline);
   font: 700 14px/1.3 var(--game); display: table; animation: toast-in .3s ease-out; }
-.achpanel { margin-top: 14px; }
+.achpanel { margin-top: 0; }
 .achpanel h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .achcount { font: 700 14px var(--game); color: var(--muted); }
 .achgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
@@ -461,3 +459,20 @@ body[data-skin]:not([data-skin="brand"]) .tile.blank { color: transparent; text-
 #hudwrap:not([hidden]) { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; }
 #hudwrap .hud { align-self: center; }
 #hudwrap .current { margin: auto 0; position: relative; top: 3px; }
+/* ---------- ekran wyniku: równe odstępy (12 px), wyrównane góry i doły kolumn (alignResult w daily.js) ---------- */
+#s-result { margin-top: 22px; }
+#s-result .col-main2 { display: flex; flex-direction: column; gap: 12px; }
+@media (min-width: 900px) {
+  #s-result.cols { row-gap: 12px; }
+  #s-result .achpanel { overflow: hidden; display: flex; flex-direction: column; }
+  #history-panel { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  #history-panel .histlist { flex: 0 1 auto; max-height: none; min-height: 44px; }
+  #history-panel .histdetail { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--orange) rgba(3, 20, 42, .45); }
+}
+.ach.achhide { display: none; }
+.achmore { display: block; margin: 10px auto 0; font-size: 14px; }
+.histmore { margin: auto 0 0; padding-top: 10px; text-align: center; }
+/* Dziś / Ogólne w jednej komórce siatki – panel ma wysokość wyższej zakładki, więc przełączanie nie przesuwa układu */
+.statsviews { display: grid; }
+.statsviews > div { grid-area: 1 / 1; min-width: 0; }
+.statsviews > div.off { visibility: hidden; pointer-events: none; }

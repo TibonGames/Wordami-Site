@@ -83,7 +83,6 @@
       statsTitle: "Garść statystyk o planszy",
       myStatsTitle: "Twoje statystyki",
       boardWords: "Słów na planszy: {n}",
-      boardMax: "Maksymalnie do zdobycia: {max}",
       lenCount: "Słów",
       tScore: "Wynik",
       tWords: "Znalezione słowa",
@@ -199,6 +198,9 @@
       streakNone: "Zagraj dziś, by zacząć serię",
       bestStreak: "Najdłuższa seria: {days}",
       historyPrev: "Poprzednie plansze",
+      historyMore: "Zagraj więcej dni, a pojawi się tu więcej plansz.",
+      achShowAll: "Pokaż wszystkie (jeszcze {n})",
+      achShowLess: "Zwiń",
       historyEmpty: "Tu pojawią się Twoje wyniki z kolejnych dni.",
       historyItem: "{date}",
       historyShowUnplayed: "Pokaż też nierozegrane",
@@ -270,7 +272,6 @@
       statsTitle: "A few stats about the board",
       myStatsTitle: "Your stats",
       boardWords: "Words on the board: {n}",
-      boardMax: "Maximum available: {max}",
       lenCount: "Words",
       tScore: "Score",
       tWords: "Words found",
@@ -386,6 +387,9 @@
       streakNone: "Play today to start a streak",
       bestStreak: "Longest streak: {days}",
       historyPrev: "Previous boards",
+      historyMore: "Play more days and more boards will appear here.",
+      achShowAll: "Show all ({n} more)",
+      achShowLess: "Show less",
       historyEmpty: "Your results from the next days will appear here.",
       historyItem: "{date}",
       historyShowUnplayed: "Show unplayed too",
@@ -791,6 +795,44 @@
     r.classList.toggle("warn", warn);
   }
 
+  // Ekran wyniku (komputer): dolne panele kolumn – osiągnięcia (środek) i poprzednie plansze (prawa) – kończą się
+  // na dole „Twoich statystyk” (lewa). Osiągnięcia: tyle, ile się zmieści, reszta pod „Pokaż wszystkie”.
+  // Telefon: osiągnięcia – pierwsze 6, reszta zwinięta; poprzednie plansze – lista z przewijaniem.
+  let achExpanded = false;
+  const ACH_MOBILE = 6;
+  function alignResult() {
+    if (screen !== "result") return;
+    const wide = window.matchMedia("(min-width: 900px)").matches;
+    const ach = $("ach-panel"), hist = $("history-panel"), items = Array.from($("ach-grid").children), more = $("btn-ach-more");
+    ach.style.height = ""; hist.style.height = "";
+    items.forEach(li => li.classList.remove("achhide"));
+    more.hidden = true;
+    let hidden = 0;
+    if (wide) {
+      const target = $("mystats-panel").getBoundingClientRect().bottom;
+      const hTop = hist.getBoundingClientRect().top;
+      hist.style.height = Math.max(220, target - hTop) + "px";
+      if (!achExpanded) {
+        const aTop = ach.getBoundingClientRect().top;
+        const h = Math.max(160, target - aTop);
+        ach.style.height = h + "px";
+        more.hidden = false;                       // miejsce na przycisk liczone przed ukryciem
+        more.textContent = t("achShowAll", { n: 0 });
+        const limit = ach.getBoundingClientRect().bottom - 14 - more.offsetHeight - 6;
+        items.forEach(li => { if (li.getBoundingClientRect().bottom > limit) { li.classList.add("achhide"); hidden++; } });
+      }
+    } else if (!achExpanded) items.slice(ACH_MOBILE).forEach(li => { li.classList.add("achhide"); hidden++; });
+    more.hidden = !(hidden || achExpanded);
+    more.textContent = achExpanded ? t("achShowLess") : t("achShowAll", { n: hidden });
+    if (achExpanded) ach.style.height = "";
+    // „Zagraj więcej…” – gdy lista poprzednich plansz nie wypełnia panelu (albo jest bardzo krótka na telefonie)
+    const list = $("hist-list"), note = $("hist-more");
+    note.hidden = true;
+    const rows = list.querySelectorAll("li button").length;
+    if (wide) { note.hidden = false; if (list.scrollHeight > list.clientHeight + 2 || hist.scrollHeight > hist.clientHeight + 2) note.hidden = true; }
+    else note.hidden = rows >= 5;
+  }
+
   // Panele po bokach planszy (znalezione słowa, „Jak grać”) – na komputerze na wysokości planszy i tej samej wysokości.
   function alignPanels() {
     const panels = [$("found-panel"), $("howto-panel")];
@@ -1108,8 +1150,6 @@
     const nf = v => v.toLocaleString(locale());
     // „Garść statystyk o planszy” – tylko o dzisiejszej planszy
     $("board-words").textContent = t("boardWords", { n: nf(totalWords) });
-    $("board-max").hidden = !maxPts;
-    $("board-max").textContent = t("boardMax", { max: t("points", { score: nf(maxPts) }) });
     const allWords = games.flatMap(g => Array.from(g.words));
     // „Twoje statystyki” → Dziś
     const betterPct = C.percentBelow(total, day.bots);
@@ -1138,6 +1178,7 @@
     renderOverall();
     renderStatsRange();
     updateAchievements(animate && resultIsFresh);
+    requestAnimationFrame(alignResult);
     renderGroups();
     if (animate) groupsOnResult();
     const nick = $("nick");
@@ -1165,8 +1206,11 @@
   // ---------------- statystyki: dziś / ogólne ----------------
   let statsRange = "today";
   function renderStatsRange() {
-    $("stats-today").hidden = statsRange !== "today";
-    $("stats-all").hidden = statsRange !== "all";
+    // obie zakładki zostają w układzie (niewidoczna – .off), więc panel ma wysokość wyższej z nich
+    for (const [id, on] of [["stats-today", statsRange === "today"], ["stats-all", statsRange === "all"]]) {
+      $(id).classList.toggle("off", !on);
+      $(id).setAttribute("aria-hidden", String(!on));
+    }
     for (const b of $("stats-range").querySelectorAll("button")) b.classList.toggle("on", b.dataset.r === statsRange);
   }
   function renderLengths(tbl, found, all) {
@@ -1251,7 +1295,7 @@
   }
 
   // Seria i poprzednie plansze (historia z localStorage; dzisiejsza plansza pomijana). Klik → układ planszy, wynik, słowa.
-  let openHistory = null;
+  let openHistory;   // undefined = domyślnie rozwinięta najnowsza plansza; null = gracz zwinął
   function bestStreak() {
     const days = Array.from(new Set(store.done)).sort((a, b) => a - b);
     let best = 0, run = 0;
@@ -1285,6 +1329,7 @@
       $("hist-detail").hidden = true;
       return;
     }
+    if (openHistory === undefined) openHistory = entries[0].key;
     const multiLang = availableLangs().length > 1 || entries.some(e => e.lang !== code);
     list.replaceChildren(...entries.map(e => {
       const li = el("li");
@@ -1296,7 +1341,7 @@
         (e.sample ? " " + t("historySample") : ""));
       const pts = e.score !== undefined ? el("span", "pts", t("points", { score: e.score.toLocaleString(locale()) })) : el("span", "none", t("notPlayed"));
       b.append(label, pts);
-      b.addEventListener("click", () => { openHistory = openHistory === e.key ? null : e.key; renderHistory(streak); });
+      b.addEventListener("click", () => { openHistory = openHistory === e.key ? null : e.key; renderHistory(streak); alignResult(); });
       li.appendChild(b);
       return li;
     }));
@@ -1977,7 +2022,7 @@
       }, 1200);
     });
     for (const b of $("stats-range").querySelectorAll("button"))
-      b.addEventListener("click", () => { statsRange = b.dataset.r; renderStatsRange(); });
+      b.addEventListener("click", () => { statsRange = b.dataset.r; renderStatsRange(); alignResult(); });
     $("group-form").addEventListener("submit", createGroup);
     $("btn-group-invite").addEventListener("click", inviteToGroup);
     $("btn-group-leave").addEventListener("click", leaveGroup);
@@ -1989,7 +2034,14 @@
       renderHistory(C.streak(store.done, today));
     });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && playing) tick(); });
-    window.addEventListener("resize", () => alignClock());
+    window.addEventListener("resize", () => { alignClock(); alignResult(); });
+    $("btn-ach-more").addEventListener("click", () => { achExpanded = !achExpanded; alignResult(); });
+    // panele, których wysokość wyznacza układ wyniku (np. „Znajomi” rośnie po wczytaniu grupy) → wyrównanie od nowa
+    if (window.ResizeObserver) {
+      let raf = 0;
+      const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(alignResult); });
+      for (const sel of ["#mystats-panel", "#challenge-panel", ".resmain", ".appcard", ".compare"]) { const n = document.querySelector("#s-result " + sel); if (n) ro.observe(n); }
+    }
     window.addEventListener("resize", () => { if (screen === "game") { fitRings(); alignPanels(); if (path.length) drawPath(); } });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { alignPanels(); alignClock(); });
     setupDebugReset();
