@@ -20,6 +20,7 @@
   const ACH_FLAGS_KEY = "wordami.daily.achFlags";   // zdarzenia do osiągnięć: { shared, group, duelWins }
   const HIST_UNPLAYED_KEY = "wordami.daily.histUnplayed";  // „1”/„0” po zmianie przez gracza; brak = reguła domyślna
   const SOUND_KEY = "wordami.daily.sound";
+  const VIBRATE_KEY = "wordami.daily.vibrate";    // „off” = bez wibracji przy literach (przycisk tylko na telefonach)
   const TAP_HINT_KEY = "wordami.daily.tapHintNever";
   const DESIGN_KEY = "wordami.daily.design";      // wybrane warianty wyglądu ekranów (przełącznik z ?debug)
   const DESIGN_VARIANTS = ["a", "b", "c", "d"];
@@ -64,6 +65,7 @@
       already: "już było",
       holdToFinish: "Przytrzymaj, aby zakończyć",
       sound: "Dźwięk",
+      vibration: "Wibracje",
       foundWordsTitle: "Znalezione słowa",
       tapHint: "Słowa najwygodniej układa się, przeciągając palcem lub myszą po literach bez odrywania.",
       tapHintNever: "Nie pokazuj ponownie",
@@ -247,6 +249,7 @@
       already: "already found",
       holdToFinish: "Hold to finish",
       sound: "Sound",
+      vibration: "Vibration",
       foundWordsTitle: "Found words",
       tapHint: "Words are easiest to make by dragging your finger or mouse across the letters without lifting it.",
       tapHintNever: "Don't show again",
@@ -757,7 +760,7 @@
     }
   }
   function fitRings() {
-    fitRing("board-svg", "rect", 17, 3);   // środek 6-px pasa ramki: promień 24 − 4 (obramowanie) − 3
+    fitRing("board-svg", "rect", 30, 2);   // pasek czasu na zewnątrz planszy (SVG wystaje 10 px poza ramkę)
   }
   function setRings(frac, warn) {
     const r = $("board-ring");
@@ -871,7 +874,7 @@
       path.push(cell);
       tiles[cell].classList.add("on");
       sound.play("tap", path.length);
-      if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) { /* brak */ } }
+      if (vibrateOn()) { try { navigator.vibrate(8); } catch (err) { /* brak */ } }
     } else return;
     drawPath();
   }
@@ -1742,11 +1745,26 @@
     };
   })();
 
+  function canVibrate() { return !!navigator.vibrate && (isAndroid || isIOS); }
+  function vibrateOn() {
+    if (!navigator.vibrate) return false;
+    try { return localStorage.getItem(VIBRATE_KEY) !== "off"; } catch (e) { return true; }
+  }
+  function renderVibrateButton() {
+    const b = $("btn-vibrate");
+    b.hidden = !canVibrate();
+    b.setAttribute("aria-pressed", String(vibrateOn()));
+    b.setAttribute("aria-label", t("vibration"));
+    b.title = t("vibration");
+    $("vibe-waves").style.display = vibrateOn() ? "" : "none";
+    $("vibe-off").style.display = vibrateOn() ? "none" : "";
+  }
   function renderSoundButton() {
     const b = $("btn-sound");
     b.setAttribute("aria-pressed", String(sound.enabled));
     b.setAttribute("aria-label", t("sound"));
     $("sound-waves").style.display = sound.enabled ? "" : "none";
+    b.title = t("sound");
   }
 
   // ---------------- debug (TYMCZASOWE, do testów właściciela) ----------------
@@ -1844,6 +1862,7 @@
     $("header-app").href = playUrl("daily_header");
     $("tap-hint-close").setAttribute("aria-label", t("close"));
     renderSoundButton();
+    renderVibrateButton();
     if (screen === "result") renderResult(false);
     else if (screen === "game" && gameState === "intro") renderIntro();
     else if (screen === "game") $("gameof").textContent = games.length > 1 ? t("gameOf", { g: current + 1, count: games.length }) : "";
@@ -1878,6 +1897,12 @@
     fin.addEventListener("contextmenu", e => e.preventDefault());
     $("btn-share").addEventListener("click", share);
     $("btn-sound").addEventListener("click", () => { sound.toggle(); renderSoundButton(); });
+    $("btn-vibrate").addEventListener("click", () => {
+      const on = !vibrateOn();
+      try { localStorage.setItem(VIBRATE_KEY, on ? "on" : "off"); } catch (e) { /* tylko na tę wizytę */ }
+      if (on) { try { navigator.vibrate(30); } catch (e) { /* brak */ } }
+      renderVibrateButton();
+    });
     $("tap-hint-close").addEventListener("click", closeTapHint);
     $("nick").addEventListener("input", () => {
       try { localStorage.setItem(NICK_KEY, C.sanitizeNick($("nick").value)); } catch (e) { /* tylko na tę wizytę */ }

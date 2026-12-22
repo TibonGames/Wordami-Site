@@ -73,7 +73,7 @@ h1.title { font-size: 28px; margin: 8px 0 6px; }
   font: 700 14px/1.3 var(--game); cursor: pointer; }
 .boardlang button[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, var(--orange-top) 0%, var(--orange) 60%); }
 /* „Graj” na środku zakrytej planszy – znika po kliknięciu */
-.btn.startover { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; min-width: 0;
+.btn.startover { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 3; min-width: 0;
   width: 70%; padding: 3.8cqw 2cqw 4.2cqw; font-size: 11.5cqw; line-height: 1.05; border-radius: 7cqw; border-width: max(3px, 1cqw); }
 .btn.startover.long { font-size: 7cqw; padding: 4cqw 2cqw 4.5cqw; }
 .btn.startover:active { transform: translate(-50%, calc(-50% + 4px)); }
@@ -105,9 +105,9 @@ h1.title { font-size: 28px; margin: 8px 0 6px; }
   font: 700 76px/1 var(--game); color: #fff;
   text-shadow: -3px -3px 0 var(--outline), 3px -3px 0 var(--outline), -3px 3px 0 var(--outline), 3px 3px 0 var(--outline), 0 6px 0 var(--outline); }
 /* kurcząca się linia czasu: wokół kapsułki zegara i (próbnie) wokół planszy */
-.edge-ring { position: absolute; pointer-events: none; overflow: visible; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.edge-ring { position: absolute; pointer-events: none; overflow: visible; inset: -10px; width: calc(100% + 20px); height: calc(100% + 20px); }
 .edge-ring rect { fill: none; stroke-linecap: round; }
-.ring-bar { stroke: #7fe3ff; stroke-width: 6; stroke-opacity: 1; stroke-dasharray: 100 100; transition: stroke-dashoffset .25s linear, stroke .4s; }
+.ring-bar { stroke: #7fe3ff; stroke-width: 3; stroke-opacity: .85; stroke-dasharray: 100 100; transition: stroke-dashoffset .25s linear, stroke .4s; }
 .ring-bar.warn { stroke: var(--orange-top); }
 
 /* ---------- pasek rundy: zegar z boku, duże punkty na środku */
@@ -246,7 +246,10 @@ body[data-v="d"] .tiphint, body[data-v="d"] .note { background: rgba(40, 10, 80,
 .underboard { position: relative; width: max(250px, var(--bw, 470px)); margin: 0 auto; max-width: 100%; }
 #s-game .underboard { --bw: min(94vw, 470px, calc(100svh - 250px)); }
 @media (min-width: 900px) { #s-game .underboard { --bw: min(500px, calc(100svh - 320px)); } }
-.underboard .iconbtn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.underboard .iconbtn { position: absolute; top: 50%; transform: translateY(-50%); }
+.underboard #btn-sound { left: 0; }
+.underboard #btn-vibrate { right: 0; }
+.iconbtn[aria-pressed="false"] { opacity: .5; filter: grayscale(1); color: var(--muted); }
 
 /* ---------- SKÓRKI KOSTEK (2026-12-22, do wyboru przez właściciela – przełącznik z ?debug). body[data-skin].
    brand – białe płytki marki (domyślna); blue – niebieskie jak w aplikacji (makieta sklepu „Klasyczny”); neon – ciemne z jasnymi
@@ -422,5 +425,5 @@ body[data-skin]:not([data-skin="brand"]) .tile.blank { color: transparent; text-
 /* przed „Graj”: plansza lekko rozmyta i przygaszona – odsłania się po kliknięciu */
 .dboard { transition: filter .35s ease, opacity .35s ease; }
 .boardwrap.veiled .dboard { filter: blur(5px) saturate(.8); opacity: .75; }
-/* ramka planszy = ciemnogranatowy pas (6 px), po którym biegnie pasek czasu (fitRings: pad 3, stroke 6) – we wszystkich wariantach */
+/* ramka planszy = ciemnogranatowy pas (6 px) we wszystkich wariantach; pasek czasu biegnie na zewnątrz planszy */
 #boardwrap { --board-rim: #03142a; box-shadow: inset 0 0 0 6px var(--board-rim), 0 6px 0 var(--outline); border-color: var(--outline); }
