@@ -29,11 +29,11 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/daily.css?v=12">
+  <link rel="stylesheet" href="/daily.css?v=13">
   <script src="/i18n.js" defer></script>
-  <script src="/daily-core.js?v=12" defer></script>
+  <script src="/daily-core.js?v=13" defer></script>
   <script src="/daily/config.js" defer></script>
-  <script src="/daily.js?v=12" defer></script>
+  <script src="/daily.js?v=13" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -123,11 +123,6 @@
       <h1 class="title" id="res-title"></h1>
       <p class="scorebadge" id="res-score"></p>
       <p class="stats" id="res-stats"></p>
-      <label class="nickrow"><span data-i18n="nickLabel">Your name in the challenge (optional)</span>
-        <input type="text" id="nick" maxlength="16" autocomplete="nickname" spellcheck="false"></label>
-      <button class="btn small" type="button" id="btn-share" data-i18n="shareButton">Share score</button>
-      <p class="muted" id="share-status" hidden></p>
-      <textarea class="sharebox" id="share-box" readonly hidden></textarea>
       </div>
     </div>
     <aside class="col-left">
@@ -152,10 +147,15 @@
     </aside>
     <aside class="col-side">
       <!-- wyzwanie znajomych z linku (?w=KOD) – tabela bez serwera -->
-      <section class="panel" id="challenge-panel" hidden>
+      <section class="panel sharepanel" id="challenge-panel">
         <h2 data-i18n="challengeTitle">Friends' challenge</h2>
-        <ol class="duel" id="duel"></ol>
-        <p class="stats small" data-i18n="challengeHint"></p>
+        <ol class="duel" id="duel" hidden></ol>
+        <p class="stats small" id="challenge-hint"></p>
+        <label class="nickrow"><span data-i18n="nickLabel">Your name in the challenge (optional)</span>
+        <input type="text" id="nick" maxlength="16" autocomplete="nickname" spellcheck="false"></label>
+      <button class="btn small" type="button" id="btn-share" data-i18n="shareButton">Share score</button>
+      <p class="muted" id="share-status" hidden></p>
+      <textarea class="sharebox" id="share-box" readonly hidden></textarea>
       </section>
       <section class="panel">
         <h2 data-i18n="statsTitle">A few stats about the board</h2>

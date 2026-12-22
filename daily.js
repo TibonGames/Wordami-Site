@@ -88,6 +88,7 @@
       challengeTitle: "Wyzwanie znajomych",
       challengeIntro: "Wyzwanie od znajomych: {list}. Uda Ci się wygrać?",
       challengeHint: "Udostępnij wynik – dopiszesz się do tej tabeli w linku.",
+      challengeStart: "Udostępnij wynik znajomym – zobaczą go przed swoją grą, a ich wyniki dopiszą się do wspólnej tabeli.",
       challengeYou: "(Ty)",
       totalDays: "Rozegrane dni: {days}",
       streakFresh: "Nowa seria – Twój rekord to {days}.",
@@ -191,6 +192,7 @@
       challengeTitle: "Friends' challenge",
       challengeIntro: "Your friends' challenge: {list}. Can you top it?",
       challengeHint: "Share your score – you'll be added to this table in the link.",
+      challengeStart: "Share your score with friends – they'll see it before they play, and their scores will join a shared table.",
       challengeYou: "(you)",
       totalDays: "Days played: {days}",
       streakFresh: "A fresh streak – your record is {days}.",
@@ -1108,8 +1110,9 @@
   }
   function renderChallenge() {
     const chain = activeChain();
-    const panel = $("challenge-panel");
-    panel.hidden = !chain.length;
+    // panel zawsze widoczny (tu jest „Udostępnij wynik”); tabela – tylko gdy przyszło wyzwanie z linku
+    $("challenge-hint").textContent = chain.length ? t("challengeHint") : t("challengeStart");
+    $("duel").hidden = !chain.length;
     if (!chain.length) return;
     const tot = dayTotals();
     const me = { nick: myNick(), score: tot.score, words: tot.words, me: true };
