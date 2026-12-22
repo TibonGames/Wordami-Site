@@ -85,6 +85,16 @@
       nextBoardLabel: "Nowa plansza za",
       days_one: "{count} dzień", days_few: "{count} dni", days_many: "{count} dni",
       streak: "Seria: {days}",
+      historyTitle: "Twoja seria",
+      streakNow: "{days} z rzędu",
+      streakNone: "Zagraj dziś, by zacząć serię",
+      bestStreak: "Najdłuższa seria: {days}",
+      historyPrev: "Poprzednie plansze",
+      historyEmpty: "Tu pojawią się Twoje wyniki z kolejnych dni.",
+      historyItem: "Plansza #{n} · {date}",
+      notPlayed: "nierozegrana",
+      historyFound: "Twoje słowa:",
+      historyNoWords: "Szczegóły słów są pamiętane przez 40 dni.",
       streakApp: "{days} z rzędu! Aplikacja zapisuje Twoje rekordy tygodnia, miesiąca i roku.",
       otherLang: "Zagraj też planszę dnia w innym języku:",
       privacyLink: "Polityka prywatności",
@@ -162,6 +172,16 @@
       nextBoardLabel: "New board in",
       days_one: "{count} day", days_other: "{count} days",
       streak: "Streak: {days}",
+      historyTitle: "Your streak",
+      streakNow: "{days} in a row",
+      streakNone: "Play today to start a streak",
+      bestStreak: "Longest streak: {days}",
+      historyPrev: "Previous boards",
+      historyEmpty: "Your results from the next days will appear here.",
+      historyItem: "Board #{n} · {date}",
+      notPlayed: "not played",
+      historyFound: "Your words:",
+      historyNoWords: "Word details are kept for 40 days.",
       streakApp: "{days} in a row! The app keeps your weekly, monthly and yearly records.",
       otherLang: "Also play today's board in another language:",
       privacyLink: "Privacy Policy",
@@ -785,7 +805,6 @@
     const total = rec.games.reduce((s, st) => s + (st && st.score || 0), 0);
     const found = rec.games.flatMap(st => (st && st.found) || []);
     const longest = found.slice().sort((a, b) => Array.from(b).length - Array.from(a).length || a.localeCompare(b))[0];
-    $("res-head").textContent = resultIsFresh ? t("timeUp") : t("dayDone");
     $("res-title").textContent = t("resultTitle");
     countUp($("res-score"), total, animate && resultIsFresh);
     $("res-stats").textContent = tp("words", found.length) + (longest ? " · " + t("longest", { word: upper(longest) }) : "");
@@ -810,7 +829,7 @@
 
     setupAppButtons(resultIsFresh ? "daily_result" : "daily_played");
     const streak = C.streak(store.done, today);
-    $("res-streak").textContent = streak > 0 ? t("streak", { days: tp("days", streak) }) : "";
+    renderHistory(streak);
     const milestone = resultIsFresh && STREAK_MILESTONES.includes(streak);
     $("streak-app").hidden = !milestone;
     if (milestone) { $("streak-app").textContent = t("streakApp", { days: tp("days", streak) }); setupAppButtons("daily_streak"); }
@@ -828,6 +847,64 @@
       }));
     }
   }
+
+  // Seria i poprzednie plansze (historia z localStorage; dzisiejsza plansza pomijana). Klik → układ planszy, wynik, słowa.
+  let openHistory = null;
+  function bestStreak() {
+    const days = Array.from(new Set(store.done)).sort((a, b) => a - b);
+    let best = 0, run = 0;
+    days.forEach((d, i) => { run = i > 0 && days[i - 1] === d - 1 ? run + 1 : 1; best = Math.max(best, run); });
+    return best;
+  }
+  function renderHistory(streak) {
+    $("hist-streak").textContent = streak > 0 ? t("streakNow", { days: tp("days", streak) }) : t("streakNone");
+    const best = bestStreak();
+    $("hist-best").textContent = best > 0 ? t("bestStreak", { days: tp("days", best) }) : "";
+    let h = {};
+    try { h = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}"); } catch (e) { /* brak */ }
+    const entries = Object.keys(h).map(k => Object.assign({ key: k }, h[k])).filter(e => e.n !== today || e.lang !== code)
+      .filter(e => e.n < today || e.lang !== code).sort((a, b) => b.n - a.n || a.lang.localeCompare(b.lang)).slice(0, 30);
+    const list = $("hist-list");
+    if (!entries.length) {
+      list.replaceChildren(el("li", "histempty", t("historyEmpty")));
+      $("hist-detail").hidden = true;
+      return;
+    }
+    list.replaceChildren(...entries.map(e => {
+      const li = el("li");
+      const b = el("button");
+      b.type = "button";
+      b.setAttribute("aria-expanded", String(openHistory === e.key));
+      const date = new Date(e.date + "T12:00:00").toLocaleDateString(locale(), { day: "numeric", month: "numeric" });
+      const label = el("span", "", t("historyItem", { n: e.n, date }) + (availableLangs().length > 1 || e.lang !== code ? " · " + e.lang.toUpperCase() : ""));
+      const pts = e.score !== undefined ? el("span", "pts", t("points", { score: e.score.toLocaleString(locale()) })) : el("span", "none", t("notPlayed"));
+      b.append(label, pts);
+      b.addEventListener("click", () => { openHistory = openHistory === e.key ? null : e.key; renderHistory(streak); });
+      li.appendChild(b);
+      return li;
+    }));
+    const open = entries.find(e => e.key === openHistory);
+    const det = $("hist-detail");
+    det.hidden = !open;
+    if (!open) return;
+    det.replaceChildren();
+    for (const g of open.boards || []) {
+      const mb = el("div", "minib");
+      mb.style.setProperty("--n", g.size);
+      for (const ch of Array.from(g.board)) mb.appendChild(el("span", "", ch));
+      det.appendChild(mb);
+    }
+    if (open.score !== undefined) det.appendChild(el("p", "", t("points", { score: open.score.toLocaleString(locale()) }) + " · " + tp("words", open.words || 0)));
+    const rec = store.plays[open.key];
+    const words = rec ? rec.games.flatMap(st => (st && st.found) || []) : null;
+    if (words && words.length) {
+      det.appendChild(el("p", "stats", t("historyFound")));
+      const box = el("div", "missed");
+      words.slice().sort((a, b) => Array.from(b).length - Array.from(a).length).forEach(w => box.appendChild(el("span", "chip " + chipClass(Array.from(w).length), upperFor(w, open.lang))));
+      det.appendChild(box);
+    } else if (open.score !== undefined) det.appendChild(el("p", "stats small", t("historyNoWords")));
+  }
+  const upperFor = (w, lang) => w.toLocaleUpperCase(["pl", "uk", "ro"].includes(lang) ? lang : "en");
 
   // Licznik punktów: naliczanie od zera tuż po rundzie (jak w grze), przy powrocie od razu wartość końcowa.
   let countTimer = 0;

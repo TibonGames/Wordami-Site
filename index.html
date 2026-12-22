@@ -29,11 +29,11 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/daily.css?v=7">
+  <link rel="stylesheet" href="/daily.css?v=8">
   <script src="/i18n.js" defer></script>
-  <script src="/daily-core.js?v=7" defer></script>
+  <script src="/daily-core.js?v=8" defer></script>
   <script src="/daily/config.js" defer></script>
-  <script src="/daily.js?v=7" defer></script>
+  <script src="/daily.js?v=8" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -120,7 +120,6 @@
   <section class="screen cols" id="s-result" hidden>
     <div class="col-main">
       <div class="resmain">
-      <p class="timeup" id="res-head"></p>
       <h1 class="title" id="res-title"></h1>
       <p class="scorebadge" id="res-score"></p>
       <p class="stats" id="res-stats"></p>
@@ -135,6 +134,15 @@
         <svg class="hist" id="res-hist" viewBox="0 0 360 96" role="img"></svg>
         <p class="muted small" data-i18n="botsNote"></p>
       </section>
+      <!-- seria i poprzednie plansze (historia z localStorage – wordami.daily.history) -->
+      <section class="panel" id="history-panel">
+        <h2 data-i18n="historyTitle">Your streak</h2>
+        <p class="streakbig" id="hist-streak"></p>
+        <p class="stats" id="hist-best"></p>
+        <p class="stats histhead" data-i18n="historyPrev">Previous boards</p>
+        <ul class="histlist" id="hist-list"></ul>
+        <div class="histdetail" id="hist-detail" hidden></div>
+      </section>
     </aside>
     <aside class="col-side">
       <section class="panel">
@@ -143,7 +151,6 @@
         <p class="stats" id="res-found"></p>
         <p class="stats" id="res-missed-title"></p>
         <div class="missed" id="res-missed"></div>
-        <p class="stats" id="res-streak"></p>
       </section>
       <p class="note" id="streak-app" hidden></p>
       <div class="otherlang" id="otherlang" hidden></div>

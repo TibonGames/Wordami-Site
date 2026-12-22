@@ -263,3 +263,29 @@ body[data-skin]:not([data-skin="brand"]) .tile.shuffle { opacity: .75; }
 body[data-skin]:not([data-skin="brand"]) .tile.blank { color: transparent; text-shadow: none; }
 .designer select { width: 100%; padding: 4px 6px; border-radius: 8px; border: 2px solid var(--outline); background: var(--navy-btn); color: #fff;
   font: 700 13px var(--game); }
+
+/* ---------- nagłówek w trzech kolumnach: zegar do nowej planszy dokładnie nad środkową kolumną (2026-12-22) */
+@media (min-width: 900px) {
+  .topbar { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 520px) minmax(240px, 1fr); gap: 22px; align-items: center; }
+  .topbar .brand { justify-self: start; }
+  .topbar .nextclock { justify-self: center; }
+  .topbar .right { justify-self: end; }
+}
+
+/* ---------- seria i poprzednie plansze */
+.streakbig { margin: 2px 0 2px; font: 700 26px/1.2 var(--game); color: var(--orange-top); text-shadow: var(--outline-text); }
+.histhead { margin-top: 10px; }
+.histlist { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-direction: column; gap: 5px; max-height: 210px; overflow-y: auto; }
+.histlist button { width: 100%; display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 10px;
+  border: 2px solid var(--outline); background: rgba(3, 20, 42, .35); color: var(--text); font: 600 14px/1.3 var(--game); cursor: pointer; text-align: left; }
+.histlist button[aria-expanded="true"] { border-color: var(--orange); }
+.histlist .pts { color: var(--orange-top); white-space: nowrap; }
+.histlist .none { color: var(--muted); font-weight: 400; }
+.histempty { color: var(--muted); font-size: 14px; }
+.histdetail { margin-top: 8px; padding: 10px; border-radius: 12px; background: rgba(3, 20, 42, .35); border: 2px solid var(--rim); }
+.histdetail p { margin: 0 0 6px; }
+.minib { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 3px; width: 140px; margin: 4px 0 8px; }
+.minib span { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 5px; background: var(--tile); color: var(--letter);
+  font: 700 15px/1 var(--game); }
+.histdetail .missed { margin: 2px 0 0; }
+@media (min-width: 900px) { #s-result.cols { grid-template-rows: auto 1fr; } }
