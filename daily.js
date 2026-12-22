@@ -10,6 +10,8 @@
   const BOARD_LANG_KEY = "wordami.daily.board";
   const SOUND_KEY = "wordami.daily.sound";
   const TAP_HINT_KEY = "wordami.daily.tapHintNever";
+  const DESIGN_KEY = "wordami.daily.design";      // wybrane warianty wyglądu ekranów (przełącznik z ?debug)
+  const DESIGN_VARIANTS = ["a", "b", "c", "d"];
   const HOLD_MS = 1000;
   const SHUFFLE_MS = 120;                         // jak GridVisual.letterShuffleInterval w grze (0,12 s)
   const WARN_MS = 15000;                          // od tylu ms do końca linia czasu wokół planszy jest pomarańczowa
@@ -88,7 +90,12 @@
       dictionaries: "Słowniki",
       dictUk: "ukraiński",
       dictRo: "rumuński",
-      debugReset: "Debug: zagraj tę planszę jeszcze raz"
+      debugReset: "Debug: zagraj tę planszę jeszcze raz",
+      designTitle: "Warianty wyglądu (debug)",
+      designIntro: "Przed rundą",
+      designPlay: "Runda",
+      designResult: "Wynik",
+      designLegend: "A – niebieskie panele · B – same ramki · C – granat z pomarańczowym akcentem · D – fiolet jak lobby w grze. Wybór działa tylko w tej przeglądarce."
     },
     en: {
       pageTitle: "Wordami – daily board",
@@ -158,7 +165,12 @@
       dictionaries: "Dictionaries",
       dictUk: "Ukrainian",
       dictRo: "Romanian",
-      debugReset: "Debug: play this board again"
+      debugReset: "Debug: play this board again",
+      designTitle: "Design variants (debug)",
+      designIntro: "Before the round",
+      designPlay: "Round",
+      designResult: "Result",
+      designLegend: "A – blue panels · B – frames only · C – navy with orange accent · D – purple like the game lobby. The choice applies to this browser only."
     }
   };
 
@@ -292,6 +304,8 @@
   function show(name) {
     screen = name;
     for (const s of ["loading", "game", "result"]) $("s-" + s).hidden = s !== name;
+    if (name !== "game") $("nextclock").hidden = false;
+    applyDesign();
     if (name !== "loading") requestAnimationFrame(alignPanels);
   }
 
@@ -305,6 +319,8 @@
     $("btn-start").hidden = state !== "intro";
     $("btn-finish").hidden = state !== "play";
     if (state === "play") $("intro-boardlang").hidden = true;
+    $("nextclock").hidden = state === "play";   // w trakcie rundy zegar do nowej planszy rozprasza
+    applyDesign();
   }
   function showIntro(g) {
     introGame = g;
@@ -991,6 +1007,59 @@
     document.querySelector("main.daily").prepend(b);
   }
 
+  // ---------------- warianty wyglądu (do wyboru przez właściciela) ----------------
+  // body[data-v] = wariant bieżącego ekranu; style w daily.css („WARIANTY WYGLĄDU”). Domyślnie A; wybór z przełącznika
+  // (tylko ?debug / #debug) zapisany w localStorage tej przeglądarki. Po decyzji: zostawić wybrane style, resztę usunąć.
+  let design = { intro: "a", play: "a", result: "a" };
+  try { Object.assign(design, JSON.parse(localStorage.getItem(DESIGN_KEY) || "{}")); } catch (e) { /* domyślne */ }
+  function designKey() { return screen === "result" ? "result" : screen === "game" ? gameState : "intro"; }
+  function applyDesign() {
+    const v = design[designKey()];
+    document.body.dataset.v = DESIGN_VARIANTS.includes(v) ? v : "a";
+    const box = document.querySelector(".designer");
+    if (box) for (const row of box.querySelectorAll(".row")) {
+      row.classList.toggle("now", row.dataset.key === designKey());
+      for (const b of row.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.v === design[row.dataset.key]));
+    }
+  }
+  function setupDesignSwitcher() {
+    if (!new URLSearchParams(location.search).has("debug") && location.hash !== "#debug") return;
+    const box = el("aside", "designer");
+    const h = el("h3");
+    const title = el("span", "", t("designTitle"));
+    title.dataset.i18n = "designTitle";
+    const min = el("button", "", "–");
+    min.type = "button";
+    min.addEventListener("click", () => { box.classList.toggle("min"); min.textContent = box.classList.contains("min") ? "+" : "–"; });
+    h.append(title, min);
+    box.appendChild(h);
+    for (const [key, label] of [["intro", "designIntro"], ["play", "designPlay"], ["result", "designResult"]]) {
+      const row = el("div", "row");
+      row.dataset.key = key;
+      const name = el("span", "", t(label));
+      name.dataset.i18n = label;
+      const opts = el("div", "opts");
+      for (const v of DESIGN_VARIANTS) {
+        const b = el("button", "", v.toUpperCase());
+        b.type = "button";
+        b.dataset.v = v;
+        b.addEventListener("click", () => {
+          design[key] = v;
+          try { localStorage.setItem(DESIGN_KEY, JSON.stringify(design)); } catch (e) { /* tylko na tę wizytę */ }
+          applyDesign();
+        });
+        opts.appendChild(b);
+      }
+      row.append(name, opts);
+      box.appendChild(row);
+    }
+    const legend = el("p", "legend", t("designLegend"));
+    legend.dataset.i18n = "designLegend";
+    box.appendChild(legend);
+    document.body.appendChild(box);
+    applyDesign();
+  }
+
   // ---------------- start ----------------
   function rerender() {
     document.title = t("pageTitle");
@@ -1030,6 +1099,8 @@
     window.addEventListener("resize", () => { if (screen === "game") { fitRings(); alignPanels(); if (path.length) drawPath(); } });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => alignPanels());
     setupDebugReset();
+    setupDesignSwitcher();
+    applyDesign();
     rerender();
     renderClock();
     setInterval(renderClock, 1000);

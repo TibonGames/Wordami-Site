@@ -184,3 +184,42 @@ footer .credits { display: block; margin-top: 8px; font-size: 12px; }
   .nc-digits .dg { width: 20px; height: 28px; border-radius: 7px; } .nc-digits .dg span { font-size: 16px; }
   .bigpts { font-size: 52px; }
 }
+
+/* ---------- ramka głównego podsumowania wyniku */
+.resmain { padding: 6px 18px 18px; border-radius: 26px; }
+
+/* ---------- WARIANTY WYGLĄDU (2026-12-22, do wyboru przez właściciela – przełącznik z ?debug, daily.js setupDesignSwitcher).
+   body[data-v] = wariant bieżącego ekranu (przed rundą / runda / wynik – osobno). Dotyczy paneli bocznych, ramki planszy
+   i ramki podsumowania wyniku. A – niebieskie panele jak w grze, B – same ramki bez wypełnienia, C – granat z pomarańczowym
+   akcentem, D – fiolet jak okno lobby w grze. */
+body[data-v="a"] .resmain { background: linear-gradient(180deg, var(--panel-top) 0%, var(--panel) 55%); border: 4px solid var(--outline);
+  box-shadow: inset 0 0 0 3px var(--rim), 0 6px 0 var(--outline); }
+
+body[data-v="b"] .panel, body[data-v="b"] .resmain { background: transparent; border: 3px solid var(--rim); box-shadow: none; }
+body[data-v="b"] .boardwrap { background: rgba(0, 92, 155, .25); border-color: var(--rim); box-shadow: none; }
+
+body[data-v="c"] .panel, body[data-v="c"] .resmain { background: linear-gradient(180deg, #10284a 0%, #0a1a31 100%); border: 4px solid var(--outline);
+  box-shadow: inset 0 0 0 2px rgba(241, 94, 45, .75), 0 6px 0 var(--outline); }
+body[data-v="c"] .boardwrap { background: linear-gradient(180deg, #10284a 0%, #0a1a31 100%);
+  box-shadow: inset 0 0 0 3px rgba(241, 94, 45, .75), 0 6px 0 var(--outline); }
+body[data-v="c"] .tiphint { background: rgba(241, 94, 45, .12); border-color: rgba(241, 94, 45, .6); }
+
+body[data-v="d"] .panel, body[data-v="d"] .resmain { background: linear-gradient(180deg, #7a3fc2 0%, #5f2c9e 60%); border: 4px solid var(--outline);
+  box-shadow: inset 0 0 0 3px #9b6be0, 0 6px 0 var(--outline); }
+body[data-v="d"] .boardwrap { background: linear-gradient(180deg, #7a3fc2 0%, #5f2c9e 60%); box-shadow: inset 0 0 0 3px #9b6be0, 0 6px 0 var(--outline); }
+body[data-v="d"] .tiphint, body[data-v="d"] .note { background: rgba(40, 10, 80, .4); border-color: #9b6be0; }
+
+/* ---------- przełącznik wariantów (tylko ?debug) */
+.designer { position: fixed; right: 12px; bottom: 12px; z-index: 50; width: 250px; padding: 10px 12px; border-radius: 14px;
+  background: rgba(3, 20, 42, .94); border: 2px solid var(--orange); box-shadow: 0 6px 20px rgba(0, 0, 0, .5); font-size: 13px; text-align: left; }
+.designer h3 { margin: 0 0 6px; font: 700 13px/1.2 var(--game); color: var(--orange-top); display: flex; justify-content: space-between; align-items: center; }
+.designer h3 button { background: none; border: 0; color: var(--muted); cursor: pointer; font: 700 14px var(--game); }
+.designer .row { margin: 6px 0; }
+.designer .row span { display: block; color: var(--muted); margin-bottom: 3px; }
+.designer .row.now span { color: #fff; font-weight: 700; }
+.designer .opts { display: flex; gap: 4px; }
+.designer .opts button { flex: 1; padding: 4px 0; border-radius: 8px; border: 2px solid var(--outline); background: var(--navy-btn); color: #fff;
+  font: 700 13px var(--game); cursor: pointer; }
+.designer .opts button[aria-pressed="true"] { background: linear-gradient(180deg, var(--orange-top) 0%, var(--orange) 60%); }
+.designer .legend { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.designer.min .row, .designer.min .legend { display: none; }

@@ -29,17 +29,17 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/daily.css?v=4">
+  <link rel="stylesheet" href="/daily.css?v=5">
   <script src="/i18n.js" defer></script>
-  <script src="/daily-core.js?v=4" defer></script>
+  <script src="/daily-core.js?v=5" defer></script>
   <script src="/daily/config.js" defer></script>
-  <script src="/daily.js?v=4" defer></script>
+  <script src="/daily.js?v=5" defer></script>
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="/"><img src="/img/logo-wordami.png" alt="Wordami" width="230" height="74"></a>
   <!-- czas do nowej planszy – zegar cyfrowy (każda cyfra w kapsułce) -->
-  <div class="nextclock" aria-live="off">
+  <div class="nextclock" id="nextclock" aria-live="off">
     <span class="nc-label" data-i18n="nextBoardLabel">New board in</span>
     <span class="nc-digits" id="nc-digits"></span>
   </div>
@@ -118,6 +118,7 @@
   <!-- wynik dnia: najważniejsze na środku, statystyki i zachęta do aplikacji obok -->
   <section class="screen cols" id="s-result" hidden>
     <div class="col-main">
+      <div class="resmain">
       <p class="timeup" id="res-head"></p>
       <h1 class="title" id="res-title"></h1>
       <p class="scorebadge" id="res-score"></p>
@@ -130,6 +131,7 @@
       <button class="btn small" type="button" id="btn-share" data-i18n="shareButton">Share score</button>
       <p class="muted" id="share-status" hidden></p>
       <textarea class="sharebox" id="share-box" readonly hidden></textarea>
+      </div>
       <section class="panel appcard">
         <h2 data-i18n="appTitle">Fancy another round?</h2>
         <p data-i18n="appBody">In the Wordami app you can play as many rounds as you like.</p>
