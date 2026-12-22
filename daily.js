@@ -15,6 +15,7 @@
   const GROUP_SEL_KEY = "wordami.daily.groupSel";   // ostatnio oglądana grupa
   const GROUP_POSTED_KEY = "wordami.daily.groupPosted";  // „<język>:<nr>” – wynik dnia już wysłany do tabel grup
   const GROUP_POLL_MS = 45000;
+  const REAL_MIN = 50;                              // od tylu prawdziwych wyników dnia porównanie bez botów (WEB_DAILY.md §4k)
   const SID_KEY = "wordami.daily.sid";             // losowy identyfikator nadawcy w linku „Udostępnij wynik” (&s=) – żeby nie porównywać się ze sobą
   const ACH_KEY = "wordami.daily.ach";              // zdobyte osiągnięcia: { id: "RRRR-MM-DD" }
   const ACH_FLAGS_KEY = "wordami.daily.achFlags";   // zdarzenia do osiągnięć: { shared, group, duelWins }
@@ -136,6 +137,7 @@
       you: "Ty",
       histLabel: "Rozkład wyników dnia",
       botsNote: "Do czasu zebrania wyników graczy porównanie obejmuje wyniki symulowane.",
+      realNote: "Liczba graczy na tej planszy: {n}",
       shareButton: "Udostępnij wynik",
       shareHead: "Wordami – plansza dnia {date}",
       shareHeadMulti: "Wordami – {count} plansze dnia {date}",
@@ -325,6 +327,7 @@
       you: "You",
       histLabel: "Today's score distribution",
       botsNote: "Until we've collected enough player scores, the comparison includes simulated results.",
+      realNote: "Players on this board today: {n}",
       shareButton: "Share score",
       shareHead: "Wordami – daily board {date}",
       shareHeadMulti: "Wordami – {count} daily boards {date}",
@@ -537,6 +540,7 @@
       you: "Ти",
       histLabel: "Розподіл сьогоднішніх результатів",
       botsNote: "Поки ми не зберемо досить результатів гравців, порівняння містить змодельовані результати.",
+      realNote: "Гравців на цьому полі сьогодні: {n}",
       shareButton: "Поділитися результатом",
       shareHead: "Wordami – поле дня {date}",
       shareHeadMulti: "Wordami – {count} поля дня {date}",
@@ -746,6 +750,7 @@
       you: "Tu",
       histLabel: "Distribuția scorurilor de azi",
       botsNote: "Până adunăm destule scoruri ale jucătorilor, comparația include rezultate simulate.",
+      realNote: "Jucători pe această tablă azi: {n}",
       shareButton: "Distribuie scorul",
       shareHead: "Wordami – tabla zilei {date}",
       shareHeadMulti: "Wordami – {count} table ale zilei {date}",
@@ -1574,12 +1579,12 @@
     $("board-words").textContent = t("boardWords", { n: nf(totalWords) });
     const allWords = games.flatMap(g => Array.from(g.words));
     // „Twoje statystyki” → Dziś
-    const betterPct = C.percentBelow(total, day.bots);
+    const betterPct = C.percentBelow(total, compareData().values);
     const longestToday = found.reduce((a, w) => Array.from(w).length > Array.from(a).length ? w : a, "");
     const todayRows = [["tScore", t("points", { score: nf(total) })], ["tWords", t("tWordsVal", { found: nf(found.length), total: nf(totalWords) })],
       ["tPctMax", maxPts ? nf(Math.round(total / maxPts * 1000) / 10) + "%" : "–"], ["tPctWords", totalWords ? nf(Math.round(found.length / totalWords * 1000) / 10) + "%" : "–"],
       ["tLongest", longestToday ? upper(longestToday) : "–"], ["tBetter", betterPct === null ? "–" : t("tBetterVal", { pct: betterPct })]];
-    $("my-today").replaceChildren(...todayRows.map(([k, v]) => { const d = el("div", "stat"); d.append(el("dt", "", t(k)), el("dd", "", v)); return d; }));
+    $("my-today").replaceChildren(...todayRows.map(([k, v]) => { const d = el("div", "stat"); d.dataset.k = k; d.append(el("dt", "", t(k)), el("dd", "", v)); return d; }));
     renderLengths($("res-lengths"), found, allWords);
     const foundSet = new Set(found);
     const missed = [];
@@ -1588,9 +1593,7 @@
     $("res-missed-title").textContent = missed.length ? t("missedTitle") : t("missedNone");
     $("res-missed").replaceChildren(...missed.slice(0, MISSED_SHOWN).map(w => el("span", "chip " + chipClass(Array.from(w).length), upper(w))));
 
-    const pct = C.percentBelow(total, day.bots);
-    $("res-pct").textContent = pct === null ? "" : t("betterThan", { pct });
-    drawHistogram(total);
+    renderCompare();
 
     setupAppButtons(resultIsFresh ? "daily_result" : "daily_played");
     const streak = C.streak(store.done, today);
@@ -1601,6 +1604,7 @@
     renderStatsRange();
     updateAchievements(animate && resultIsFresh);
     requestAnimationFrame(alignResult);
+    if (!realDist || realDist.key !== code + ":" + today) syncStats();
     renderGroups();
     if (animate) groupsOnResult();
     const nick = $("nick");
@@ -1827,11 +1831,22 @@
     countTimer = requestAnimationFrame(step);
   }
 
+  // „Lepiej niż X%” + wykres: boty → mieszanka → same prawdziwe wyniki (od REAL_MIN); dopisek pod wykresem wg trybu.
+  function renderCompare() {
+    const total = record().games.reduce((s, st) => s + (st && st.score || 0), 0);
+    const data = compareData();
+    const pct = C.percentBelow(total, data.values);
+    $("res-pct").textContent = pct === null ? "" : t("betterThan", { pct });
+    drawHistogram(total);
+    $("res-note").textContent = data.mode === "real" ? t("realNote", { n: data.real.toLocaleString(locale()) }) : t("botsNote");
+    const tile = document.querySelector('#my-today [data-k="tBetter"] dd');
+    if (tile) tile.textContent = pct === null ? "–" : t("tBetterVal", { pct });
+  }
   function drawHistogram(player) {
     const svg = $("res-hist");
     svg.replaceChildren();
     svg.setAttribute("aria-label", t("histLabel"));
-    const h = C.histogram(day.bots, player, 24);
+    const h = C.histogram(compareData().values, player, 24);
     const W = 360, H = 96, y0 = 16, bottom = 4, gap = 2;
     const bw = W / h.counts.length;
     const peak = Math.max(...h.counts, 1);
@@ -2062,13 +2077,40 @@
     } catch (e) { return { status: 0, body: {} }; } finally { clearTimeout(tmo); }
   }
   function dayDone() { const rec = record(); return games.length > 0 && rec.games.length >= games.length && rec.games.every(st => st && st.done); }
-  async function postScoreIfNeeded() {
+  // Wynik dnia trafia na serwer od każdego gracza (anonimowo: losowy pid + wynik + słowa) – do rozkładu dnia; pseudonim tylko w grupach.
+  let postPromise = null;   // jedno wysłanie naraz (wynik i grupy wołają to równolegle)
+  function postScoreIfNeeded() {
+    if (!postPromise) postPromise = postScoreNow().finally(() => { postPromise = null; });
+    return postPromise;
+  }
+  async function postScoreNow() {
     const key = code + ":" + today, pid = myPid();
-    if (!pid || !myGroups().length || !dayDone()) return;
+    if (!pid || !dayDone()) return;
     try { if (localStorage.getItem(GROUP_POSTED_KEY) === key) return; } catch (e) { /* brak */ }
     const tot = dayTotals();
-    const r = await groupCall("POST", { action: "score", pid, nick: nickForServer(), lang: code, day: today, score: tot.score, words: tot.words });
+    const body = { action: "score", pid, lang: code, day: today, score: tot.score, words: tot.words };
+    if (myGroups().length) body.nick = nickForServer();
+    const r = await groupCall("POST", body);
     if (r.status === 200) try { localStorage.setItem(GROUP_POSTED_KEY, key); } catch (e) { /* brak */ }
+  }
+  // Rozkład prawdziwych wyników dnia (functions/api/stats.js); błąd = zostają boty.
+  let realDist = null, statsBusy = false;
+  async function loadDist() {
+    try {
+      const res = await fetch("/api/stats?lang=" + code + "&day=" + today, { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      if (d && Array.isArray(d.counts)) { realDist = { key: code + ":" + today, counts: d.counts }; if (screen === "result") renderCompare(); }
+    } catch (e) { /* bez sieci – boty */ }
+  }
+  async function syncStats() {
+    if (statsBusy) return;
+    statsBusy = true;
+    try { await postScoreIfNeeded(); await loadDist(); } finally { statsBusy = false; }
+  }
+  function compareData() {
+    const counts = realDist && realDist.key === code + ":" + today ? realDist.counts : [];
+    return C.mixScores(day.bots, counts, REAL_MIN);
   }
   async function refreshGroup() {
     const g = selectedGroup();

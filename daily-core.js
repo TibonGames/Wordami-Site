@@ -243,7 +243,21 @@
     return rows;
   }
 
-  const api = { ACHIEVEMENTS, evaluateAchievements, lengthBreakdown, isOffensive, sanitizeGroupName, GROUP_CODE_RE, weekStart, encodeChallenge, decodeChallenge, mergeChallenge, sanitizeNick, heatCounts, emojiGrid, CHALLENGE_MAX, keySeed, decodeWords, dayNumber, msToNextDay, pointsFor, isAdjacent, findPath, percentBelow, histogram, streak,
+  // ---------- wyniki dnia: prawdziwe (functions/api/stats.js) zastępują boty stopniowo (WEB_DAILY.md §4k) ----------
+  // realCounts: [[wynik, liczba], …]. Przy n prawdziwych wynikach (n < minReal) zostaje część botów: round(boty × (1 − n/minReal)),
+  // wybrana równomiernie z posortowanej listy (zachowuje kształt rozkładu); od minReal – tylko prawdziwe.
+  function mixScores(bots, realCounts, minReal) {
+    const real = [];
+    for (const [v, c] of realCounts || []) for (let i = 0; i < Math.min(c | 0, 100000); i++) real.push(v | 0);
+    const n = real.length, sortedBots = (bots || []).slice().sort((a, b) => a - b);
+    const keep = n >= minReal ? 0 : Math.round(sortedBots.length * (1 - n / minReal));
+    const picked = [];
+    for (let i = 0; i < keep; i++) picked.push(sortedBots[Math.floor((i + 0.5) * sortedBots.length / keep)]);
+    const values = picked.concat(real).sort((a, b) => a - b);
+    return { values, real: n, mode: n === 0 ? "bots" : n >= minReal ? "real" : "mixed" };
+  }
+
+  const api = { mixScores, ACHIEVEMENTS, evaluateAchievements, lengthBreakdown, isOffensive, sanitizeGroupName, GROUP_CODE_RE, weekStart, encodeChallenge, decodeChallenge, mergeChallenge, sanitizeNick, heatCounts, emojiGrid, CHALLENGE_MAX, keySeed, decodeWords, dayNumber, msToNextDay, pointsFor, isAdjacent, findPath, percentBelow, histogram, streak,
     validateDay, MAX_GAMES_PER_DAY, MIN_SIZE, MAX_SIZE };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.WordamiDailyCore = api;

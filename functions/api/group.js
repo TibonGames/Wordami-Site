@@ -152,11 +152,12 @@ export async function onRequestPost({ request, env }) {
         await touchPlayer(db, pid, b.nick, now);
         return json({ ok: true, nick: safeNick(b.nick) });
       }
-      case "score": {   // pierwszy wynik dnia się liczy (powtórka nie poprawia wyniku w grupie)
+      case "score": {   // pierwszy wynik dnia się liczy (powtórka nie poprawia wyniku); służy grupom i rozkładowi dnia (functions/api/stats.js)
         const day = Number(b.day), score = Number(b.score), words = Number(b.words), sd = serverDay(now);
         if (!LANGS.includes(b.lang) || !Number.isInteger(day) || day < sd - 1 || day > sd + 1 ||
           !Number.isInteger(score) || score < 0 || score > 100000 || !Number.isInteger(words) || words < 0 || words > 5000) return json({ error: "bad-request" }, 400);
-        await touchPlayer(db, pid, b.nick, now);
+        // pseudonim tylko od osób w grupach (strona wysyła nick tylko wtedy); bez grupy – sam anonimowy wynik do rozkładu dnia
+        if (b.nick !== undefined) await touchPlayer(db, pid, b.nick, now);
         await db.prepare("INSERT OR IGNORE INTO scores (pid, lang, day, score, words) VALUES (?1, ?2, ?3, ?4, ?5)").bind(pid, b.lang, day, score, words).run();
         if (Math.random() < 0.01) await db.prepare("DELETE FROM scores WHERE day < ?1").bind(sd - KEEP_DAYS).run();
         return json({ ok: true });
