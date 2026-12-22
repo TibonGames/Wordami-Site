@@ -29,11 +29,11 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/daily.css?v=11">
+  <link rel="stylesheet" href="/daily.css?v=12">
   <script src="/i18n.js" defer></script>
-  <script src="/daily-core.js?v=11" defer></script>
+  <script src="/daily-core.js?v=12" defer></script>
   <script src="/daily/config.js" defer></script>
-  <script src="/daily.js?v=11" defer></script>
+  <script src="/daily.js?v=12" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -123,6 +123,8 @@
       <h1 class="title" id="res-title"></h1>
       <p class="scorebadge" id="res-score"></p>
       <p class="stats" id="res-stats"></p>
+      <label class="nickrow"><span data-i18n="nickLabel">Your name in the challenge (optional)</span>
+        <input type="text" id="nick" maxlength="16" autocomplete="nickname" spellcheck="false"></label>
       <button class="btn small" type="button" id="btn-share" data-i18n="shareButton">Share score</button>
       <p class="muted" id="share-status" hidden></p>
       <textarea class="sharebox" id="share-box" readonly hidden></textarea>
@@ -139,6 +141,7 @@
         <h2 data-i18n="historyTitle">Your streak</h2>
         <p class="streakbig" id="hist-streak"></p>
         <p class="stats" id="hist-best"></p>
+        <p class="stats" id="hist-total"></p>
         <div class="histbar">
           <p class="stats histhead" data-i18n="historyPrev">Previous boards</p>
           <label class="check"><input type="checkbox" id="hist-unplayed"><span class="box" aria-hidden="true"></span><span data-i18n="historyShowUnplayed">Show unplayed too</span></label>
@@ -148,6 +151,12 @@
       </section>
     </aside>
     <aside class="col-side">
+      <!-- wyzwanie znajomych z linku (?w=KOD) – tabela bez serwera -->
+      <section class="panel" id="challenge-panel" hidden>
+        <h2 data-i18n="challengeTitle">Friends' challenge</h2>
+        <ol class="duel" id="duel"></ol>
+        <p class="stats small" data-i18n="challengeHint"></p>
+      </section>
       <section class="panel">
         <h2 data-i18n="statsTitle">A few stats about the board</h2>
         <ul class="breakdown" id="res-breakdown" hidden></ul>

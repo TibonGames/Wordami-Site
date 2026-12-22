@@ -123,7 +123,61 @@
     return Array.isArray(day.points) && Array.isArray(day.bots);
   }
 
-  const api = { keySeed, decodeWords, dayNumber, msToNextDay, pointsFor, isAdjacent, findPath, percentBelow, histogram, streak,
+  // ---------- wyzwanie z wynikami w linku (?w=KOD): pseudonim, wynik, liczba słów – do 8 osób, bez serwera ----------
+  const CHALLENGE_MAX = 8, NICK_MAX = 16;
+  function sanitizeNick(nick) {
+    return String(nick || "").replace(/[\u0000-\u001f\u007f-\u009f<>{}|~]/g, "").replace(/\s+/g, " ").trim().slice(0, NICK_MAX);
+  }
+  function toBase64Url(bytes) {
+    let bin = "";
+    for (const b of bytes) bin += String.fromCharCode(b);
+    const b64 = (typeof btoa === "function") ? btoa(bin) : Buffer.from(bin, "binary").toString("base64");
+    return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  // entries: [{ nick, score, words }] → KOD (base64url z UTF-8 „v1;nick~wynik~słowa|…”)
+  function encodeChallenge(entries) {
+    const list = entries.slice(-CHALLENGE_MAX).map(e => [sanitizeNick(e.nick), Math.max(0, Math.min(100000, e.score | 0)),
+      Math.max(0, Math.min(5000, e.words | 0))].join("~"));
+    return toBase64Url(new TextEncoder().encode("v1;" + list.join("|")));
+  }
+  function decodeChallenge(code) {
+    if (typeof code !== "string" || !/^[A-Za-z0-9_-]{4,600}$/.test(code)) return null;
+    try {
+      let b64 = code.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(base64ToBytes(b64));
+      if (!text.startsWith("v1;")) return null;
+      const out = [];
+      for (const part of text.slice(3).split("|")) {
+        const [nick, score, words] = part.split("~");
+        if (!/^\d{1,6}$/.test(score || "") || !/^\d{1,4}$/.test(words || "")) return null;
+        const n = sanitizeNick(nick), sc = Number(score), w = Number(words);
+        if (!n || sc > 100000 || w > 5000) return null;
+        out.push({ nick: n, score: sc, words: w });
+      }
+      return out.length && out.length <= CHALLENGE_MAX ? out : null;
+    } catch (e) { return null; }
+  }
+  // Łańcuch po dopisaniu gracza: jego poprzedni wpis (ten sam pseudonim) zastąpiony, maks. 8 ostatnich, gracz zawsze w środku.
+  function mergeChallenge(entries, me) {
+    const others = (entries || []).filter(e => e.nick.toLowerCase() !== me.nick.toLowerCase());
+    return others.slice(-(CHALLENGE_MAX - 1)).concat([me]);
+  }
+
+  // ---------- siatka emoji bez spoilerów: ile znalezionych słów przeszło przez każde pole ----------
+  function heatCounts(found, letters, width, height) {
+    const counts = new Array(width * height).fill(0);
+    for (const w of found) { const p = findPath(w, letters, width, height); if (p) for (const c of p) counts[c]++; }
+    return counts;
+  }
+  function emojiGrid(counts, width) {
+    const sym = n => n === 0 ? "\u2B1C" : n <= 2 ? "\uD83D\uDFE8" : n <= 5 ? "\uD83D\uDFE7" : "\uD83D\uDFE5";
+    const rows = [];
+    for (let i = 0; i < counts.length; i += width) rows.push(counts.slice(i, i + width).map(sym).join(""));
+    return rows.join("\n");
+  }
+
+  const api = { encodeChallenge, decodeChallenge, mergeChallenge, sanitizeNick, heatCounts, emojiGrid, CHALLENGE_MAX, keySeed, decodeWords, dayNumber, msToNextDay, pointsFor, isAdjacent, findPath, percentBelow, histogram, streak,
     validateDay, MAX_GAMES_PER_DAY, MIN_SIZE, MAX_SIZE };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.WordamiDailyCore = api;

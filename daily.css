@@ -314,3 +314,14 @@ body[data-skin]:not([data-skin="brand"]) .tile.blank { color: transparent; text-
 #share-status.toast { animation: toast-in .25s ease-out; }
 #share-status.toast-out { opacity: 0; transition: opacity .5s; }
 @keyframes toast-in { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- wyzwanie z wynikami w linku (2026-12-22) */
+.nickrow { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 0 10px; font-size: 13px; color: var(--muted); }
+.nickrow input { width: 200px; max-width: 80%; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--outline); background: rgba(3, 20, 42, .5);
+  color: #fff; font: 700 15px/1.2 var(--game); text-align: center; box-shadow: inset 0 0 0 1px var(--rim); }
+.nickrow input:focus { outline: 3px solid var(--focus); outline-offset: 1px; }
+.duel { margin: 0 0 6px; padding-left: 1.4em; }
+.duel li { margin: 4px 0; padding: 3px 6px; border-radius: 8px; }
+.duel li .nick { font: 700 15px/1.3 var(--game); }
+.duel li .pts { display: block; color: var(--muted); font-size: 13px; }
+.duel li.me { background: rgba(241, 94, 45, .22); border: 2px solid var(--orange); }

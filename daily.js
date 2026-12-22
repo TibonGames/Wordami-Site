@@ -8,6 +8,8 @@
   const STORE_KEY = "wordami.daily.v1";
   const HISTORY_KEY = "wordami.daily.history";   // numery, daty i układy plansz (w tle – „może się kiedyś przyda”)
   const BOARD_LANG_KEY = "wordami.daily.board";
+  const NICK_KEY = "wordami.daily.nick";
+  const CHALLENGE_KEY = "wordami.daily.challenge";  // ostatnie wyzwanie z linku: { key: "<język>:<nr>", entries }
   const HIST_UNPLAYED_KEY = "wordami.daily.histUnplayed";  // „1”/„0” po zmianie przez gracza; brak = reguła domyślna
   const SOUND_KEY = "wordami.daily.sound";
   const TAP_HINT_KEY = "wordami.daily.tapHintNever";
@@ -74,8 +76,21 @@
       histLabel: "Rozkład wyników dnia",
       botsNote: "Do czasu zebrania wyników graczy porównanie obejmuje wyniki symulowane.",
       shareButton: "Udostępnij wynik",
-      shareText: "Mój wynik w Wordami (plansza dnia): {score} pkt, {words}. Pobijesz go na tej samej planszy? {url}",
-      shareTextMulti: "Mój wynik w Wordami ({count} plansze dnia): {score} pkt, {words}. Pobijesz go na tych samych planszach? {url}",
+      shareHead: "Wordami – plansza dnia {date}",
+      shareHeadMulti: "Wordami – {count} plansze dnia {date}",
+      shareScore: "{score} pkt · {words}",
+      shareTable: "Wyzwanie: {list}",
+      shareCta: "Pobijesz mój wynik na tej samej planszy? {url}",
+      shareCtaMulti: "Pobijesz mój wynik na tych samych planszach? {url}",
+      nickLabel: "Twój podpis w wyzwaniu (opcjonalnie)",
+      nickPlaceholder: "np. Ola",
+      anon: "Anonim",
+      challengeTitle: "Wyzwanie znajomych",
+      challengeIntro: "Wyzwanie od znajomych: {list}. Uda Ci się wygrać?",
+      challengeHint: "Udostępnij wynik – dopiszesz się do tej tabeli w linku.",
+      challengeYou: "(Ty)",
+      totalDays: "Rozegrane dni: {days}",
+      streakFresh: "Nowa seria – Twój rekord to {days}.",
       copied: "Skopiowano do schowka – wklej znajomym wynik z linkiem.",
       copyFailed: "Skopiuj ten tekst i wyślij znajomym:",
       appTitle: "Masz ochotę na kolejną rundę?",
@@ -164,8 +179,21 @@
       histLabel: "Today's score distribution",
       botsNote: "Until we've collected enough player scores, the comparison includes simulated results.",
       shareButton: "Share score",
-      shareText: "My Wordami score (daily board): {score} pts, {words}. Can you beat it on the same board? {url}",
-      shareTextMulti: "My Wordami score ({count} daily boards): {score} pts, {words}. Can you beat it on the same boards? {url}",
+      shareHead: "Wordami – daily board {date}",
+      shareHeadMulti: "Wordami – {count} daily boards {date}",
+      shareScore: "{score} pts · {words}",
+      shareTable: "Challenge: {list}",
+      shareCta: "Can you beat my score on the same board? {url}",
+      shareCtaMulti: "Can you beat my score on the same boards? {url}",
+      nickLabel: "Your name in the challenge (optional)",
+      nickPlaceholder: "e.g. Alex",
+      anon: "Anonymous",
+      challengeTitle: "Friends' challenge",
+      challengeIntro: "Your friends' challenge: {list}. Can you top it?",
+      challengeHint: "Share your score – you'll be added to this table in the link.",
+      challengeYou: "(you)",
+      totalDays: "Days played: {days}",
+      streakFresh: "A fresh streak – your record is {days}.",
       copied: "Copied to clipboard – paste your score and link to friends.",
       copyFailed: "Copy this text and send it to your friends:",
       appTitle: "Fancy another round?",
@@ -384,7 +412,12 @@
     $("btn-start").textContent = g === 0 ? t("startButton") : t("nextGameButton");
     const fn = $("friend-note");
     fn.hidden = !friend || g > 0;
-    if (friend) fn.textContent = friend.n === today ? t("friendSame") : t("friendOther");
+    const chain = activeChain();
+    if (chain.length) {
+      fn.hidden = g > 0;
+      fn.textContent = t("challengeIntro", { list: chain.slice().sort((a, b) => b.score - a.score)
+        .map(e => e.nick + " (" + t("points", { score: e.score.toLocaleString(locale()) }) + ")").join(", ") });
+    } else if (friend) fn.textContent = friend.n === today ? t("friendSame") : t("friendOther");
     renderBoardLang($("intro-boardlang"), g === 0 && !record().games.some(st => st && st.start));
     current = g;
     tiles = renderTiles($("board"), game, "blank");
@@ -838,6 +871,10 @@
     setupAppButtons(resultIsFresh ? "daily_result" : "daily_played");
     const streak = C.streak(store.done, today);
     renderHistory(streak);
+    renderChallenge();
+    const nick = $("nick");
+    nick.placeholder = t("nickPlaceholder");
+    if (document.activeElement !== nick) { try { nick.value = localStorage.getItem(NICK_KEY) || ""; } catch (e) { /* brak */ } }
     const milestone = resultIsFresh && STREAK_MILESTONES.includes(streak);
     $("streak-app").hidden = !milestone;
     if (milestone) { $("streak-app").textContent = t("streakApp", { days: tp("days", streak) }); setupAppButtons("daily_streak"); }
@@ -867,7 +904,10 @@
   function renderHistory(streak) {
     $("hist-streak").textContent = streak > 0 ? t("streakNow", { days: tp("days", streak) }) : t("streakNone");
     const best = bestStreak();
-    $("hist-best").textContent = best > 0 ? t("bestStreak", { days: tp("days", best) }) : "";
+    $("hist-best").textContent = streak <= 1 && best > 1 ? t("streakFresh", { days: tp("days", best) })
+      : best > 0 ? t("bestStreak", { days: tp("days", best) }) : "";
+    const totalDays = new Set(store.done).size;
+    $("hist-total").textContent = totalDays > 0 ? t("totalDays", { days: totalDays.toLocaleString(locale()) }) : "";
     let h = {};
     try { h = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}"); } catch (e) { /* brak */ }
     for (const e of debugHistory) if (!h[e.key]) h[e.key] = e;
@@ -1040,13 +1080,63 @@
   }
 
   // ---------------- udostępnianie ----------------
+  // ---------- wyzwanie z wynikami w linku ----------
+  function myNick() {
+    let n = "";
+    try { n = localStorage.getItem(NICK_KEY) || ""; } catch (e) { /* brak */ }
+    return C.sanitizeNick(n) || t("anon");
+  }
+  // Wyniki znajomych z linku dla dzisiejszej planszy tego języka (zapamiętane, żeby przetrwały odświeżenie).
+  function activeChain() {
+    const key = code + ":" + today;
+    if (friend && friend.chain && friend.n === today && (friend.lang || code) === code) {
+      try { localStorage.setItem(CHALLENGE_KEY, JSON.stringify({ key, entries: friend.chain })); } catch (e) { /* brak */ }
+      return friend.chain;
+    }
+    try {
+      const c = JSON.parse(localStorage.getItem(CHALLENGE_KEY) || "null");
+      if (c && c.key === key && Array.isArray(c.entries)) return c.entries;
+    } catch (e) { /* brak */ }
+    return [];
+  }
+  function dayTotals() {
+    const rec = record();
+    return { score: rec.games.reduce((s, st) => s + (st && st.score || 0), 0), words: rec.games.reduce((s, st) => s + ((st && st.found) || []).length, 0) };
+  }
+  function rankList(chain) {
+    return chain.slice().sort((a, b) => b.score - a.score).map((e, i) => (i + 1) + ". " + e.nick + " " + e.score).join(" · ");
+  }
+  function renderChallenge() {
+    const chain = activeChain();
+    const panel = $("challenge-panel");
+    panel.hidden = !chain.length;
+    if (!chain.length) return;
+    const tot = dayTotals();
+    const me = { nick: myNick(), score: tot.score, words: tot.words, me: true };
+    const rows = C.mergeChallenge(chain, me).map(e => e.nick === me.nick && e.score === me.score ? Object.assign({ me: true }, e) : e)
+      .sort((a, b) => b.score - a.score);
+    $("duel").replaceChildren(...rows.map(e => {
+      const li = el("li", e.me ? "me" : "");
+      li.append(el("span", "nick", e.nick + (e.me ? " " + t("challengeYou") : "")),
+        el("span", "pts", t("points", { score: e.score.toLocaleString(locale()) }) + " · " + tp("words", e.words)));
+      return li;
+    }));
+  }
+
+  // Tekst udostępnienia: nagłówek z datą, wynik, siatka emoji bez spoilerów (ile słów przeszło przez pole), tabela wyzwania,
+  // link z wynikami (?w=KOD – znajomy zobaczy je przed grą i dopisze się, udostępniając dalej).
   function shareText() {
     const rec = record();
-    const total = rec.games.reduce((s, st) => s + (st && st.score || 0), 0);
-    const words = rec.games.reduce((s, st) => s + ((st && st.found) || []).length, 0);
-    const url = "https://wordami.app/d/" + today + "/" + code;
-    const vars = { score: total.toLocaleString(locale()), words: tp("words", words), url, count: games.length };
-    return t(games.length > 1 ? "shareTextMulti" : "shareText", vars);
+    const tot = dayTotals();
+    const date = new Date(day.date + "T12:00:00").toLocaleDateString(locale(), { day: "numeric", month: "numeric", year: "numeric" });
+    const lines = [games.length > 1 ? t("shareHeadMulti", { count: games.length, date }) : t("shareHead", { date }),
+      t("shareScore", { score: tot.score.toLocaleString(locale()), words: tp("words", tot.words) })];
+    games.forEach((g, i) => lines.push(C.emojiGrid(C.heatCounts((rec.games[i] && rec.games[i].found) || [], g.lower, g.w, g.h), g.w)));
+    const chain = C.mergeChallenge(activeChain(), { nick: myNick(), score: tot.score, words: tot.words });
+    if (chain.length > 1) lines.push(t("shareTable", { list: rankList(chain) }));
+    const url = "https://wordami.app/d/" + today + "/" + code + "?w=" + C.encodeChallenge(chain);
+    lines.push(t(games.length > 1 ? "shareCtaMulti" : "shareCta", { url }));
+    return lines.join("\n");
   }
 
   // Telefon: systemowe „Udostępnij”. Komputer (bez Androida i iOS): od razu kopia do schowka + komunikat.
@@ -1240,6 +1330,8 @@
     today = Math.max(1, C.dayNumber(CFG.epoch, new Date()));
     const m = /^\/d\/(\d{1,5})(?:\/([a-z]{2}))?\/?$/.exec(location.pathname);
     if (m) friend = { n: Number(m[1]), lang: m[2] || null };
+    const wp = new URLSearchParams(location.search).get("w");
+    if (friend && wp) friend.chain = C.decodeChallenge(wp);
     pruneStore();
     code = pickBoardLang();
     if (!code) { $("loading-text").textContent = t("noBoard"); return; }
@@ -1258,6 +1350,10 @@
     $("btn-share").addEventListener("click", share);
     $("btn-sound").addEventListener("click", () => { sound.toggle(); renderSoundButton(); });
     $("tap-hint-close").addEventListener("click", closeTapHint);
+    $("nick").addEventListener("input", () => {
+      try { localStorage.setItem(NICK_KEY, C.sanitizeNick($("nick").value)); } catch (e) { /* tylko na tę wizytę */ }
+      renderChallenge();
+    });
     $("hist-unplayed").addEventListener("change", () => {
       try { localStorage.setItem(HIST_UNPLAYED_KEY, $("hist-unplayed").checked ? "1" : "0"); } catch (e) { /* tylko na tę wizytę */ }
       renderHistory(C.streak(store.done, today));
