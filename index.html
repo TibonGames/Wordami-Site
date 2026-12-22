@@ -29,11 +29,11 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/daily.css?v=5">
+  <link rel="stylesheet" href="/daily.css?v=6">
   <script src="/i18n.js" defer></script>
-  <script src="/daily-core.js?v=5" defer></script>
+  <script src="/daily-core.js?v=6" defer></script>
   <script src="/daily/config.js" defer></script>
-  <script src="/daily.js?v=5" defer></script>
+  <script src="/daily.js?v=6" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -123,25 +123,18 @@
       <h1 class="title" id="res-title"></h1>
       <p class="scorebadge" id="res-score"></p>
       <p class="stats" id="res-stats"></p>
-      <div class="compare">
-        <p class="pct" id="res-pct"></p>
-        <svg class="hist" id="res-hist" viewBox="0 0 360 96" role="img"></svg>
-        <p class="muted small" data-i18n="botsNote"></p>
-      </div>
       <button class="btn small" type="button" id="btn-share" data-i18n="shareButton">Share score</button>
       <p class="muted" id="share-status" hidden></p>
       <textarea class="sharebox" id="share-box" readonly hidden></textarea>
       </div>
-      <section class="panel appcard">
-        <h2 data-i18n="appTitle">Fancy another round?</h2>
-        <p data-i18n="appBody">In the Wordami app you can play as many rounds as you like.</p>
-        <div class="actions">
-          <a class="btn" id="btn-play" href="https://play.google.com/store/apps/details?id=com.MerryMothGames.Wordami" data-i18n="playButton">Get it on Google Play</a>
-          <p class="muted tight" id="not-android" hidden data-i18n="androidOnly"></p>
-          <p class="muted tight" id="in-app-browser" hidden data-i18n="inAppBrowser"></p>
-        </div>
-      </section>
     </div>
+    <aside class="col-left">
+      <section class="panel compare">
+        <p class="pct" id="res-pct"></p>
+        <svg class="hist" id="res-hist" viewBox="0 0 360 96" role="img"></svg>
+        <p class="muted small" data-i18n="botsNote"></p>
+      </section>
+    </aside>
     <aside class="col-side">
       <section class="panel">
         <h2 data-i18n="statsTitle">A few stats about the board</h2>
@@ -154,6 +147,18 @@
       <p class="note" id="streak-app" hidden></p>
       <div class="otherlang" id="otherlang" hidden></div>
     </aside>
+    <!-- zachęta do aplikacji: komputer – pod podsumowaniem, tej samej szerokości; telefon – na końcu -->
+    <div class="col-main col-main2">
+      <section class="panel appcard">
+        <h2 data-i18n="appTitle">Fancy another round?</h2>
+        <p data-i18n="appBody">In the Wordami app you can play as many rounds as you like.</p>
+        <div class="actions">
+          <a class="btn" id="btn-play" href="https://play.google.com/store/apps/details?id=com.MerryMothGames.Wordami" data-i18n="playButton">Get it on Google Play</a>
+          <p class="muted tight" id="not-android" hidden data-i18n="androidOnly"></p>
+          <p class="muted tight" id="in-app-browser" hidden data-i18n="inAppBrowser"></p>
+        </div>
+      </section>
+    </div>
   </section>
 </main>
 
