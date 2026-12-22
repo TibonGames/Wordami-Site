@@ -74,10 +74,21 @@
       words_one: "{count} słowo", words_few: "{count} słowa", words_many: "{count} słów",
       longest: "najdłuższe: {word}",
       breakdown: "Gra {g} ({size}×{size}): {score} pkt",
-      statsTitle: "Statystyki",
+      statsTitle: "Garść statystyk o planszy",
+      myStatsTitle: "Twoje statystyki",
+      boardWords: "Słów na planszy: {n}",
+      boardMax: "Maksymalnie do zdobycia: {max}",
+      lenCount: "Słów",
+      tScore: "Wynik",
+      tWords: "Znalezione słowa",
+      tWordsVal: "{found} z {total}",
+      tPctMax: "Punkty z maksimum",
+      tLongest: "Najdłuższe słowo",
+      tBetter: "Lepiej niż",
+      tBetterVal: "{pct}% wyników",
+      tPctWords: "Odsetek słów planszy",
       statsToday: "Dziś",
       statsAll: "Ogólne",
-      ptsOfMax: "Punkty: {score} z {max} możliwych ({pct}%)",
       lengthsTitle: "Słowa według długości",
       lenHead: "Litery",
       lenFound: "Twoje",
@@ -114,7 +125,6 @@
       ach_share: "Posłaniec", ach_share_d: "Udostępnij swój wynik.",
       ach_duel: "Pojedynek wygrany", ach_duel_d: "Pobij wynik znajomego z udostępnionego linku.",
       ach_polyglot: "Poliglota", ach_polyglot_d: "Tego samego dnia zagraj plansze w dwóch językach.",
-      foundOf: "Znaleziono {found} z {total} słów planszy",
       missedTitle: "Najdłuższe, które umknęły:",
       missedNone: "Żadne dłuższe słowo nie umknęło – brawo!",
       betterThan: "Lepiej niż {pct}% wyników dnia",
@@ -179,7 +189,6 @@
       nextBoardLabel: "Nowa plansza za",
       days_one: "{count} dzień", days_few: "{count} dni", days_many: "{count} dni",
       streak: "Seria: {days}",
-      historyTitle: "Twoja seria",
       streakNow: "{days} z rzędu",
       streakNone: "Zagraj dziś, by zacząć serię",
       bestStreak: "Najdłuższa seria: {days}",
@@ -248,10 +257,21 @@
       words_one: "{count} word", words_other: "{count} words",
       longest: "longest: {word}",
       breakdown: "Game {g} ({size}×{size}): {score} pts",
-      statsTitle: "Stats",
+      statsTitle: "A few stats about the board",
+      myStatsTitle: "Your stats",
+      boardWords: "Words on the board: {n}",
+      boardMax: "Maximum available: {max}",
+      lenCount: "Words",
+      tScore: "Score",
+      tWords: "Words found",
+      tWordsVal: "{found} of {total}",
+      tPctMax: "Share of max points",
+      tLongest: "Longest word",
+      tBetter: "Better than",
+      tBetterVal: "{pct}% of scores",
+      tPctWords: "Share of the board's words",
       statsToday: "Today",
       statsAll: "Overall",
-      ptsOfMax: "Points: {score} of {max} possible ({pct}%)",
       lengthsTitle: "Words by length",
       lenHead: "Letters",
       lenFound: "Yours",
@@ -288,7 +308,6 @@
       ach_share: "Messenger", ach_share_d: "Share your score.",
       ach_duel: "Duel won", ach_duel_d: "Beat a friend's score from a shared link.",
       ach_polyglot: "Polyglot", ach_polyglot_d: "Play boards in two languages on the same day.",
-      foundOf: "You found {found} of {total} words on the board",
       missedTitle: "Longest words you missed:",
       missedNone: "You didn't miss any longer word – well done!",
       betterThan: "Better than {pct}% of today's scores",
@@ -353,7 +372,6 @@
       nextBoardLabel: "New board in",
       days_one: "{count} day", days_other: "{count} days",
       streak: "Streak: {days}",
-      historyTitle: "Your streak",
       streakNow: "{days} in a row",
       streakNone: "Play today to start a streak",
       bestStreak: "Longest streak: {days}",
@@ -1015,12 +1033,22 @@
       t("breakdown", { g: i + 1, size: g.w, score: ((rec.games[i] && rec.games[i].score) || 0).toLocaleString(locale()) }))));
 
     const totalWords = games.reduce((s, g) => s + g.words.size, 0);
-    $("res-found").textContent = t("foundOf", { found: found.length.toLocaleString(locale()), total: totalWords.toLocaleString(locale()) });
     const maxPts = games.reduce((s, g) => s + (g.maxPoints || 0), 0);
-    $("res-pts").hidden = !maxPts;
-    if (maxPts) $("res-pts").textContent = t("ptsOfMax", { score: total.toLocaleString(locale()), max: maxPts.toLocaleString(locale()),
-      pct: (Math.round(total / maxPts * 1000) / 10).toLocaleString(locale()) });
-    renderLengths(found, games.flatMap(g => Array.from(g.words)));
+    const nf = v => v.toLocaleString(locale());
+    // „Garść statystyk o planszy” – tylko o dzisiejszej planszy
+    $("board-words").textContent = t("boardWords", { n: nf(totalWords) });
+    $("board-max").hidden = !maxPts;
+    $("board-max").textContent = t("boardMax", { max: t("points", { score: nf(maxPts) }) });
+    const allWords = games.flatMap(g => Array.from(g.words));
+    renderLengths($("board-lengths"), null, allWords);
+    // „Twoje statystyki” → Dziś
+    const betterPct = C.percentBelow(total, day.bots);
+    const longestToday = found.reduce((a, w) => Array.from(w).length > Array.from(a).length ? w : a, "");
+    const todayRows = [["tScore", t("points", { score: nf(total) })], ["tWords", t("tWordsVal", { found: nf(found.length), total: nf(totalWords) })],
+      ["tPctMax", maxPts ? nf(Math.round(total / maxPts * 1000) / 10) + "%" : "–"], ["tPctWords", totalWords ? nf(Math.round(found.length / totalWords * 1000) / 10) + "%" : "–"],
+      ["tLongest", longestToday ? upper(longestToday) : "–"], ["tBetter", betterPct === null ? "–" : t("tBetterVal", { pct: betterPct })]];
+    $("my-today").replaceChildren(...todayRows.map(([k, v]) => { const d = el("div", "stat"); d.append(el("dt", "", t(k)), el("dd", "", v)); return d; }));
+    renderLengths($("res-lengths"), found, allWords);
     const foundSet = new Set(found);
     const missed = [];
     games.forEach(g => g.words.forEach(w => { if (!foundSet.has(w) && Array.from(w).length >= MISSED_MIN_LEN) missed.push(w); }));
@@ -1071,13 +1099,14 @@
     $("stats-all").hidden = statsRange !== "all";
     for (const b of $("stats-range").querySelectorAll("button")) b.classList.toggle("on", b.dataset.r === statsRange);
   }
-  function renderLengths(found, all) {
-    const rows = C.lengthBreakdown(found, all, day.minLen).filter(r => r.total > 0);
-    const tbl = $("res-lengths");
-    const head = el("tr"), mine = el("tr"), tot = el("tr");
+  function renderLengths(tbl, found, all) {
+    const rows = C.lengthBreakdown(found || [], all, day.minLen).filter(r => r.total > 0);
+    const head = el("tr"), tot = el("tr");
     head.append(el("th", "", t("lenHead")), ...rows.map(r => el("th", "", r.len + (r.plus ? "+" : ""))));
+    tot.append(el("th", "", found ? t("lenTotal") : t("lenCount")), ...rows.map(r => el("td", "", String(r.total))));
+    if (!found) return tbl.replaceChildren(head, tot);
+    const mine = el("tr");
     mine.append(el("th", "", t("lenFound")), ...rows.map(r => el("td", r.found ? "has" : "", String(r.found))));
-    tot.append(el("th", "", t("lenTotal")), ...rows.map(r => el("td", "", String(r.total))));
     tbl.replaceChildren(head, mine, tot);
   }
   // Wskaźniki z zapisu przeglądarki: historia plansz (wynik, słowa, najdłuższe słowo, odsetek) + słowa z ostatnich 40 dni.

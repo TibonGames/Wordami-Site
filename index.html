@@ -29,11 +29,11 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/daily.css?v=18">
+  <link rel="stylesheet" href="/daily.css?v=19">
   <script src="/i18n.js" defer></script>
-  <script src="/daily-core.js?v=18" defer></script>
+  <script src="/daily-core.js?v=19" defer></script>
   <script src="/daily/config.js" defer></script>
-  <script src="/daily.js?v=18" defer></script>
+  <script src="/daily.js?v=19" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -133,12 +133,22 @@
         <svg class="hist" id="res-hist" viewBox="0 0 360 96" role="img"></svg>
         <p class="muted small" data-i18n="botsNote"></p>
       </section>
-      <!-- seria i poprzednie plansze (historia z localStorage – wordami.daily.history) -->
+      <!-- Twoje statystyki: seria, Dziś / Ogólne, poprzednie plansze (historia z localStorage – wordami.daily.history) -->
       <section class="panel" id="history-panel">
-        <h2 data-i18n="historyTitle">Your streak</h2>
-        <p class="streakbig" id="hist-streak"></p>
+        <h2 data-i18n="myStatsTitle">Your stats</h2>
+        <p class="streakbig"><span class="fire" aria-hidden="true">🔥</span><span id="hist-streak"></span></p>
         <p class="stats" id="hist-best"></p>
-        <p class="stats" id="hist-total"></p>
+        <p class="stats" id="hist-total" hidden></p>
+        <div class="seg" id="stats-range">
+          <button type="button" data-r="today" data-i18n="statsToday">Today</button><button type="button" data-r="all" data-i18n="statsAll">Overall</button>
+        </div>
+        <div id="stats-today">
+          <ul class="breakdown" id="res-breakdown" hidden></ul>
+          <dl class="mystats" id="my-today"></dl>
+          <p class="stats lenhead" data-i18n="lengthsTitle">Words by length</p>
+          <table class="lengths" id="res-lengths"></table>
+        </div>
+        <div id="stats-all" hidden><dl class="mystats" id="my-stats"></dl></div>
         <div class="histbar">
           <p class="stats histhead" data-i18n="historyPrev">Previous boards</p>
           <label class="check"><input type="checkbox" id="hist-unplayed"><span class="box" aria-hidden="true"></span><span data-i18n="historyShowUnplayed">Show unplayed too</span></label>
@@ -179,22 +189,15 @@
           <textarea class="sharebox" id="share-box" readonly hidden></textarea>
         </div>
       </section>
-      <!-- statystyki: dziś (ta plansza) / ogólne (wszystkie dni z tej przeglądarki) -->
-      <section class="panel" id="stats-panel">
-        <h2 data-i18n="statsTitle">Stats</h2>
-        <div class="seg" id="stats-range">
-          <button type="button" data-r="today" data-i18n="statsToday">Today</button><button type="button" data-r="all" data-i18n="statsAll">Overall</button>
-        </div>
-        <div id="stats-today">
-          <ul class="breakdown" id="res-breakdown" hidden></ul>
-          <p class="stats" id="res-found"></p>
-          <p class="stats" id="res-pts"></p>
-          <p class="stats lenhead" data-i18n="lengthsTitle">Words by length</p>
-          <table class="lengths" id="res-lengths"></table>
-          <p class="stats" id="res-missed-title"></p>
-          <div class="missed" id="res-missed"></div>
-        </div>
-        <div id="stats-all" hidden><dl class="mystats" id="my-stats"></dl></div>
+      <!-- garść statystyk o dzisiejszej planszy (bez danych gracza poza pominiętymi słowami) -->
+      <section class="panel" id="board-panel">
+        <h2 data-i18n="statsTitle">A few stats about the board</h2>
+        <p class="stats" id="board-words"></p>
+        <p class="stats" id="board-max"></p>
+        <p class="stats lenhead" data-i18n="lengthsTitle">Words by length</p>
+        <table class="lengths" id="board-lengths"></table>
+        <p class="stats" id="res-missed-title"></p>
+        <div class="missed" id="res-missed"></div>
       </section>
       <p class="note" id="streak-app" hidden></p>
     </aside>
