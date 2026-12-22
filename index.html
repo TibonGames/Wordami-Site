@@ -29,11 +29,11 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/daily.css?v=9">
+  <link rel="stylesheet" href="/daily.css?v=10">
   <script src="/i18n.js" defer></script>
-  <script src="/daily-core.js?v=9" defer></script>
+  <script src="/daily-core.js?v=10" defer></script>
   <script src="/daily/config.js" defer></script>
-  <script src="/daily.js?v=9" defer></script>
+  <script src="/daily.js?v=10" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -139,7 +139,10 @@
         <h2 data-i18n="historyTitle">Your streak</h2>
         <p class="streakbig" id="hist-streak"></p>
         <p class="stats" id="hist-best"></p>
-        <p class="stats histhead" data-i18n="historyPrev">Previous boards</p>
+        <div class="histbar">
+          <p class="stats histhead" data-i18n="historyPrev">Previous boards</p>
+          <label class="check"><input type="checkbox" id="hist-unplayed"><span class="box" aria-hidden="true"></span><span data-i18n="historyShowUnplayed">Show unplayed too</span></label>
+        </div>
         <ul class="histlist" id="hist-list"></ul>
         <div class="histdetail" id="hist-detail" hidden></div>
       </section>

@@ -8,6 +8,7 @@
   const STORE_KEY = "wordami.daily.v1";
   const HISTORY_KEY = "wordami.daily.history";   // numery, daty i układy plansz (w tle – „może się kiedyś przyda”)
   const BOARD_LANG_KEY = "wordami.daily.board";
+  const HIST_UNPLAYED_KEY = "wordami.daily.histUnplayed";  // „1”/„0” po zmianie przez gracza; brak = reguła domyślna
   const SOUND_KEY = "wordami.daily.sound";
   const TAP_HINT_KEY = "wordami.daily.tapHintNever";
   const DESIGN_KEY = "wordami.daily.design";      // wybrane warianty wyglądu ekranów (przełącznik z ?debug)
@@ -91,11 +92,13 @@
       bestStreak: "Najdłuższa seria: {days}",
       historyPrev: "Poprzednie plansze",
       historyEmpty: "Tu pojawią się Twoje wyniki z kolejnych dni.",
-      historyItem: "Plansza #{n} · {date}",
+      historyItem: "{date}",
+      historyShowUnplayed: "Pokaż też nierozegrane",
+      historyOnlyUnplayed: "Nie ma jeszcze zagranych plansz – zaznacz „Pokaż też nierozegrane”.",
       notPlayed: "nierozegrana",
       historyFound: "Twoje słowa:",
       historyNoWords: "Szczegóły słów są pamiętane przez 40 dni.",
-      historySample: "(przykład – debug)",
+      historySample: "(przykład)",
       streakApp: "{days} z rzędu! Aplikacja zapisuje Twoje rekordy tygodnia, miesiąca i roku.",
       otherLang: "Zagraj też planszę dnia w innym języku:",
       privacyLink: "Polityka prywatności",
@@ -179,11 +182,13 @@
       bestStreak: "Longest streak: {days}",
       historyPrev: "Previous boards",
       historyEmpty: "Your results from the next days will appear here.",
-      historyItem: "Board #{n} · {date}",
+      historyItem: "{date}",
+      historyShowUnplayed: "Show unplayed too",
+      historyOnlyUnplayed: "No played boards yet – tick “Show unplayed too”.",
       notPlayed: "not played",
       historyFound: "Your words:",
       historyNoWords: "Word details are kept for 40 days.",
-      historySample: "(sample – debug)",
+      historySample: "(sample)",
       streakApp: "{days} in a row! The app keeps your weekly, monthly and yearly records.",
       otherLang: "Also play today's board in another language:",
       privacyLink: "Privacy Policy",
@@ -866,20 +871,31 @@
     let h = {};
     try { h = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}"); } catch (e) { /* brak */ }
     for (const e of debugHistory) if (!h[e.key]) h[e.key] = e;
-    const entries = Object.keys(h).map(k => Object.assign({ key: k }, h[k])).filter(e => e.sample || e.lang !== code || e.n < today).sort((a, b) => b.n - a.n || a.lang.localeCompare(b.lang)).slice(0, 30);
+    // dzisiejsza plansza bieżącego języka tylko, gdy już rozegrana; plansze z przyszłości – nigdy (poza przykładami debug)
+    const all = Object.keys(h).map(k => Object.assign({ key: k }, h[k]))
+      .filter(e => e.sample || e.n < today || (e.n === today && e.score !== undefined))
+      .sort((a, b) => (b.date || "").localeCompare(a.date || "") || a.lang.localeCompare(b.lang));
+    const playedCount = all.filter(e => e.score !== undefined).length;
+    // „pokaż też nierozegrane”: wybór gracza, a bez wyboru – zaznaczone tylko, gdy zagranych jest mniej niż 2
+    let stored = null;
+    try { stored = localStorage.getItem(HIST_UNPLAYED_KEY); } catch (e) { /* brak */ }
+    const showUnplayed = stored === null ? playedCount < 2 : stored === "1";
+    $("hist-unplayed").checked = showUnplayed;
+    const entries = all.filter(e => showUnplayed || e.score !== undefined).slice(0, 60);
     const list = $("hist-list");
     if (!entries.length) {
-      list.replaceChildren(el("li", "histempty", t("historyEmpty")));
+      list.replaceChildren(el("li", "histempty", all.length ? t("historyOnlyUnplayed") : t("historyEmpty")));
       $("hist-detail").hidden = true;
       return;
     }
+    const multiLang = availableLangs().length > 1 || entries.some(e => e.lang !== code);
     list.replaceChildren(...entries.map(e => {
       const li = el("li");
       const b = el("button");
       b.type = "button";
       b.setAttribute("aria-expanded", String(openHistory === e.key));
-      const date = new Date(e.date + "T12:00:00").toLocaleDateString(locale(), { day: "numeric", month: "numeric" });
-      const label = el("span", "", t("historyItem", { n: e.n, date }) + (availableLangs().length > 1 || e.lang !== code ? " · " + e.lang.toUpperCase() : "") +
+      const date = new Date(e.date + "T12:00:00").toLocaleDateString(locale(), { day: "numeric", month: "numeric", year: "numeric" });
+      const label = el("span", "", t("historyItem", { date }) + (multiLang ? " · " + e.lang.toUpperCase() : "") +
         (e.sample ? " " + t("historySample") : ""));
       const pts = e.score !== undefined ? el("span", "pts", t("points", { score: e.score.toLocaleString(locale()) })) : el("span", "none", t("notPlayed"));
       b.append(label, pts);
@@ -1233,6 +1249,10 @@
     $("btn-share").addEventListener("click", share);
     $("btn-sound").addEventListener("click", () => { sound.toggle(); renderSoundButton(); });
     $("tap-hint-close").addEventListener("click", closeTapHint);
+    $("hist-unplayed").addEventListener("change", () => {
+      try { localStorage.setItem(HIST_UNPLAYED_KEY, $("hist-unplayed").checked ? "1" : "0"); } catch (e) { /* tylko na tę wizytę */ }
+      renderHistory(C.streak(store.done, today));
+    });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && playing) tick(); });
     window.addEventListener("resize", () => alignClock());
     window.addEventListener("resize", () => { if (screen === "game") { fitRings(); alignPanels(); if (path.length) drawPath(); } });
