@@ -29,11 +29,11 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/daily.css?v=3">
+  <link rel="stylesheet" href="/daily.css?v=4">
   <script src="/i18n.js" defer></script>
-  <script src="/daily-core.js?v=3" defer></script>
+  <script src="/daily-core.js?v=4" defer></script>
   <script src="/daily/config.js" defer></script>
-  <script src="/daily.js?v=3" defer></script>
+  <script src="/daily.js?v=4" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -61,57 +61,56 @@
     <p class="muted" id="loading-text" data-i18n="loading">Loading the board…</p>
   </section>
 
-  <!-- przed grą: kapsułki planszy, „Graj” nad zakrytą planszą; zasady w panelu obok -->
-  <section class="screen cols" id="s-intro" hidden>
+  <!-- gra: jeden ekran przed rundą i w trakcie – plansza zawsze w tym samym miejscu; „Graj” na środku planszy.
+       Komputer: znalezione słowa po lewej, „Jak grać” po prawej (wysokość = wysokość planszy, daily.js alignPanels). -->
+  <section class="screen cols" id="s-game" hidden>
     <div class="col-main">
-      <h1 class="title" id="intro-title">Daily board</h1>
-      <div class="caps" id="intro-caps"></div>
-      <p class="note" id="friend-note" hidden></p>
-      <p class="note" id="sofar" hidden></p>
-      <div class="boardlang" id="intro-boardlang" role="group" aria-label="Dictionary"></div>
-      <button class="btn" type="button" id="btn-start" data-i18n="startButton">Play</button>
-      <div class="boardwrap"><div class="dboard" id="intro-board" aria-hidden="true"></div></div>
-    </div>
-    <aside class="col-side">
-      <section class="panel">
-        <h2 data-i18n="howTo">How to play</h2>
-        <ul class="rules" id="rules"></ul>
-      </section>
-    </aside>
-  </section>
-
-  <!-- runda -->
-  <section class="screen cols" id="s-play" hidden>
-    <div class="col-main">
-      <div class="hud">
-        <div class="timecap" id="timecap">
-          <svg class="ring" id="timer-svg" aria-hidden="true"><rect class="ring-track"/><rect class="ring-bar" id="timer-ring" pathLength="100"/></svg>
-          <span class="timer" id="timer" aria-live="off">2:30</span>
+      <div class="topzone">
+        <div class="pre" id="pre">
+          <h1 class="title" id="intro-title">Daily board</h1>
+          <div class="caps" id="intro-caps"></div>
+          <p class="note" id="friend-note" hidden></p>
+          <p class="note" id="sofar" hidden></p>
         </div>
-        <span class="bigpts" id="score">0</span>
-        <button class="iconbtn" type="button" id="btn-sound" aria-pressed="true" aria-label="Sound">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sound-waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-        </button>
+        <div class="hudwrap" id="hudwrap" hidden>
+          <div class="hud">
+            <div class="timecap"><span class="timer" id="timer" aria-live="off">2:30</span></div>
+            <div class="ptsbox"><span class="bigpts" id="score">0</span><span class="plus" id="plus" aria-hidden="true"></span></div>
+            <button class="iconbtn" type="button" id="btn-sound" aria-pressed="true" aria-label="Sound">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sound-waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <p class="gameof" id="gameof"></p>
+          <p class="current" id="current" aria-live="polite"></p>
+        </div>
       </div>
-      <p class="gameof" id="gameof"></p>
-      <p class="current" id="current" aria-live="polite"></p>
       <div class="boardwrap" id="boardwrap">
         <svg class="edge-ring" id="board-svg" aria-hidden="true"><rect class="ring-bar" id="board-ring" pathLength="100"/></svg>
         <div class="dboard" id="board"></div>
         <svg class="trail" id="trail" aria-hidden="true"><path id="trail-line" d=""/><line id="trail-cursor" x1="0" y1="0" x2="0" y2="0"/></svg>
         <div class="countdown" id="countdown" hidden></div>
+        <button class="btn startover" type="button" id="btn-start" data-i18n="startButton">Play</button>
       </div>
-      <button class="hold" type="button" id="btn-finish"><span class="fill"></span><span data-i18n="holdToFinish">Hold to finish</span></button>
+      <div class="underboard">
+        <div class="boardlang" id="intro-boardlang" role="group" aria-label="Dictionary"></div>
+        <button class="hold" type="button" id="btn-finish" hidden><span class="fill"></span><span data-i18n="holdToFinish">Hold to finish</span></button>
+      </div>
     </div>
-    <aside class="col-side">
-      <section class="panel tiphint" id="tap-hint" hidden>
-        <button class="x" type="button" id="tap-hint-close" aria-label="Close">×</button>
-        <p data-i18n="tapHint">Words are easiest to make by dragging across the letters.</p>
-        <label class="never"><input type="checkbox" id="tap-hint-never"> <span data-i18n="tapHintNever">Don't show again</span></label>
-      </section>
-      <section class="panel">
+    <aside class="col-left">
+      <section class="panel fit" id="found-panel">
         <h2 data-i18n="foundWordsTitle">Found words</h2>
         <ul class="found" id="found" aria-label="Found words"></ul>
+      </section>
+    </aside>
+    <aside class="col-side">
+      <section class="panel fit" id="howto-panel">
+        <div class="tiphint" id="tap-hint" hidden>
+          <button class="x" type="button" id="tap-hint-close" aria-label="Close">×</button>
+          <p data-i18n="tapHint">Words are easiest to make by dragging across the letters.</p>
+          <label class="never"><input type="checkbox" id="tap-hint-never"> <span data-i18n="tapHintNever">Don't show again</span></label>
+        </div>
+        <h2 data-i18n="howTo">How to play</h2>
+        <ul class="rules" id="rules"></ul>
       </section>
     </aside>
   </section>
@@ -131,6 +130,15 @@
       <button class="btn small" type="button" id="btn-share" data-i18n="shareButton">Share score</button>
       <p class="muted" id="share-status" hidden></p>
       <textarea class="sharebox" id="share-box" readonly hidden></textarea>
+      <section class="panel appcard">
+        <h2 data-i18n="appTitle">Fancy another round?</h2>
+        <p data-i18n="appBody">In the Wordami app you can play as many rounds as you like.</p>
+        <div class="actions">
+          <a class="btn" id="btn-play" href="https://play.google.com/store/apps/details?id=com.MerryMothGames.Wordami" data-i18n="playButton">Get it on Google Play</a>
+          <p class="muted tight" id="not-android" hidden data-i18n="androidOnly"></p>
+          <p class="muted tight" id="in-app-browser" hidden data-i18n="inAppBrowser"></p>
+        </div>
+      </section>
     </div>
     <aside class="col-side">
       <section class="panel">
@@ -142,15 +150,6 @@
         <p class="stats" id="res-streak"></p>
       </section>
       <p class="note" id="streak-app" hidden></p>
-      <section class="panel appcard">
-        <h2 data-i18n="appTitle">Fancy another round?</h2>
-        <p data-i18n="appBody">In the Wordami app you can play as many rounds as you like.</p>
-        <div class="actions">
-          <a class="btn" id="btn-play" href="https://play.google.com/store/apps/details?id=com.MerryMothGames.Wordami" data-i18n="playButton">Get it on Google Play</a>
-          <p class="muted tight" id="not-android" hidden data-i18n="androidOnly"></p>
-          <p class="muted tight" id="in-app-browser" hidden data-i18n="inAppBrowser"></p>
-        </div>
-      </section>
       <div class="otherlang" id="otherlang" hidden></div>
     </aside>
   </section>

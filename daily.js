@@ -12,7 +12,8 @@
   const TAP_HINT_KEY = "wordami.daily.tapHintNever";
   const HOLD_MS = 1000;
   const SHUFFLE_MS = 120;                         // jak GridVisual.letterShuffleInterval w grze (0,12 s)
-  const WARN_MS = 15000;                          // od tylu ms do końca linie czasu są pomarańczowe
+  const WARN_MS = 15000;                          // od tylu ms do końca linia czasu wokół planszy jest pomarańczowa
+  const FLASH_MS = 1500;                          // tyle widać zaakceptowane / odrzucone słowo i „+N” przy punktach
   const MISSED_MIN_LEN = 4, MISSED_SHOWN = 3;
   const STREAK_MILESTONES = [3, 7, 14, 30, 50, 100, 365];
   const BOARD_LANG_NAMES = { pl: "PL", en: "EN", uk: "UK", ro: "RO" };
@@ -290,22 +291,42 @@
   // ---------------- ekrany ----------------
   function show(name) {
     screen = name;
-    for (const s of ["loading", "intro", "play", "result"]) $("s-" + s).hidden = s !== name;
+    for (const s of ["loading", "game", "result"]) $("s-" + s).hidden = s !== name;
+    if (name !== "loading") requestAnimationFrame(alignPanels);
   }
 
-  let introGame = 0;
+  // Ekran gry ma dwa stany: „intro” (tytuł, kapsułki, zakryta plansza z „Graj” na środku, wybór słownika pod planszą)
+  // i „play” (zegar, punkty, słowo, przytrzymanie „zakończ”). Plansza i panele boczne zostają na miejscu.
+  let introGame = 0, gameState = "intro";
+  function setGameState(state) {
+    gameState = state;
+    $("pre").hidden = state !== "intro";
+    $("hudwrap").hidden = state !== "play";
+    $("btn-start").hidden = state !== "intro";
+    $("btn-finish").hidden = state !== "play";
+    if (state === "play") $("intro-boardlang").hidden = true;
+  }
   function showIntro(g) {
     introGame = g;
-    show("intro");
+    clearInterval(timerId);
+    playing = false;
+    show("game");
+    setGameState("intro");
+    $("found").replaceChildren();
     renderIntro();
+    setRings(1, false);
+  }
+  function renderRules() {
+    const rules = [t("rule1"), t("rule2", { min: day.minLen }), t("rule3"), t("rule4"), t("rule5")];
+    if (games.length > 1) rules.push(t("ruleMulti", { count: games.length }));
+    $("rules").replaceChildren(...rules.map(r => el("li", "", r)));
   }
   function renderIntro() {
-    const g = introGame, game = games[g], count = games.length;
+    const g = introGame, count = games.length;
+    game = games[g];
     $("intro-title").textContent = count > 1 ? t("introTitleGame", { g: g + 1, count }) : t("introTitle");
     renderCaps($("intro-caps"), game);
-    const rules = [t("rule1"), t("rule2", { min: day.minLen }), t("rule3"), t("rule4"), t("rule5")];
-    if (count > 1) rules.push(t("ruleMulti", { count }));
-    $("rules").replaceChildren(...rules.map(r => el("li", "", r)));
+    renderRules();
     const soFar = record().games.slice(0, g).reduce((s, st) => s + (st && st.score || 0), 0);
     $("sofar").hidden = g === 0;
     $("sofar").textContent = t("soFar", { score: soFar.toLocaleString(locale()) });
@@ -314,7 +335,10 @@
     fn.hidden = !friend || g > 0;
     if (friend) fn.textContent = friend.n === today ? t("friendSame") : t("friendOther");
     renderBoardLang($("intro-boardlang"), g === 0 && !record().games.some(st => st && st.start));
-    renderTiles($("intro-board"), game, "blank");
+    current = g;
+    tiles = renderTiles($("board"), game, "blank");
+    clearPath();
+    requestAnimationFrame(() => { fitRings(); alignPanels(); });
   }
 
   // Kapsułki jak podgląd lobby w grze: szachownica N×N + rozmiar, zegar (proste kształty SVG) + czas rundy.
@@ -387,7 +411,9 @@
   function startGame(g, resume) {
     current = g;
     game = games[g];
-    show("play");
+    show("game");
+    setGameState("play");
+    renderRules();
     tiles = renderTiles($("board"), game, resume ? "real" : "blank");
     $("found").replaceChildren();
     const st = record().games[g] || { found: [], score: 0 };
@@ -462,14 +488,25 @@
     }
   }
   function fitRings() {
-    fitRing("timer-svg", "rect", 999, 2);
     fitRing("board-svg", "rect", 30, 2);
   }
   function setRings(frac, warn) {
-    for (const id of ["timer-ring", "board-ring"]) {
-      const r = $(id);
-      r.style.strokeDashoffset = String(100 - 100 * frac);
-      r.classList.toggle("warn", warn);
+    const r = $("board-ring");
+    r.style.strokeDashoffset = String(100 - 100 * frac);
+    r.classList.toggle("warn", warn);
+  }
+
+  // Panele po bokach planszy (znalezione słowa, „Jak grać”) – na komputerze na wysokości planszy i tej samej wysokości.
+  function alignPanels() {
+    const panels = [$("found-panel"), $("howto-panel")];
+    const wide = window.matchMedia("(min-width: 900px)").matches;
+    for (const p of panels) { p.style.marginTop = ""; p.style.height = ""; }
+    if (!wide || screen !== "game") return;
+    const b = $("boardwrap").getBoundingClientRect();
+    for (const p of panels) {
+      const top = p.parentElement.getBoundingClientRect().top;
+      p.style.marginTop = Math.max(0, b.top - top) + "px";
+      p.style.height = b.height + "px";
     }
   }
 
@@ -622,10 +659,27 @@
     drawCursor();
   }
 
+  let flashTimer = 0, plusTimer = 0;
   function setCurrent(text, cls) {
+    clearTimeout(flashTimer);
     const c = $("current");
     c.className = "current" + (cls ? " " + cls : "");
     c.textContent = text;
+  }
+  // Wynik słowa: zielone / czerwone / „już było” przez FLASH_MS, potem znika (nowe słowo zastępuje je od razu).
+  function flashCurrent(text, cls) {
+    setCurrent(text, cls);
+    flashTimer = setTimeout(() => {
+      $("current").classList.add("fade");
+      flashTimer = setTimeout(() => setCurrent("", ""), 350);
+    }, FLASH_MS);
+  }
+  function showPlus(pts) {
+    const p = $("plus");
+    clearTimeout(plusTimer);
+    p.textContent = "+" + pts;
+    p.classList.remove("show"); void p.offsetWidth; p.classList.add("show");
+    plusTimer = setTimeout(() => p.classList.remove("show"), FLASH_MS);
   }
 
   function submit() {
@@ -636,12 +690,12 @@
     if (cells.length < day.minLen) { setCurrent("", ""); return; }
     const st = record().games[current];
     if (st.found.includes(word)) {
-      setCurrent(shown + " – " + t("already"), "dup");
+      flashCurrent(shown + " – " + t("already"), "dup");
       flashChip(word);
       return;
     }
     if (!game.words.has(word)) {
-      setCurrent(shown, "bad");
+      flashCurrent(shown, "bad");
       sound.play("wrong");
       return;
     }
@@ -652,7 +706,8 @@
     const sc = $("score");
     sc.textContent = String(st.score);
     sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump");
-    setCurrent(shown + " +" + pts, "ok");
+    flashCurrent(shown, "ok");
+    showPlus(pts);
     for (const i of cells) { tiles[i].classList.remove("hit"); void tiles[i].offsetWidth; tiles[i].classList.add("hit"); }
     addChip(word, true);
     sound.play("word");
@@ -800,7 +855,7 @@
   function renderClock() {
     const now = new Date();
     // nowy dzień → nowa plansza (przed datą planszy nr 1 strona pokazuje planszę nr 1 – bez przeładowań)
-    if (CFG && CFG.epoch && Math.max(1, C.dayNumber(CFG.epoch, now)) !== today && screen !== "play") { location.reload(); return; }
+    if (CFG && CFG.epoch && Math.max(1, C.dayNumber(CFG.epoch, now)) !== today && !playing) { location.reload(); return; }
     const s = Math.floor(C.msToNextDay(now) / 1000);
     const text = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(v => String(v).padStart(2, "0")).join("");
     const box = $("nc-digits");
@@ -942,9 +997,9 @@
     $("header-app").href = playUrl("daily_header");
     $("tap-hint-close").setAttribute("aria-label", t("close"));
     renderSoundButton();
-    if (screen === "intro") renderIntro();
-    else if (screen === "result") renderResult(false);
-    else if (screen === "play") $("gameof").textContent = games.length > 1 ? t("gameOf", { g: current + 1, count: games.length }) : "";
+    if (screen === "result") renderResult(false);
+    else if (screen === "game" && gameState === "intro") renderIntro();
+    else if (screen === "game") $("gameof").textContent = games.length > 1 ? t("gameOf", { g: current + 1, count: games.length }) : "";
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -972,7 +1027,8 @@
     $("btn-sound").addEventListener("click", () => { sound.toggle(); renderSoundButton(); });
     $("tap-hint-close").addEventListener("click", closeTapHint);
     document.addEventListener("visibilitychange", () => { if (!document.hidden && playing) tick(); });
-    window.addEventListener("resize", () => { if (screen === "play") { fitRings(); drawPath(); } });
+    window.addEventListener("resize", () => { if (screen === "game") { fitRings(); alignPanels(); if (path.length) drawPath(); } });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => alignPanels());
     setupDebugReset();
     rerender();
     renderClock();
