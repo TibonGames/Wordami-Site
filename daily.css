@@ -77,8 +77,8 @@ h1.title { font-size: 28px; margin: 8px 0 6px; }
   width: 70%; padding: 3.8cqw 2cqw 4.2cqw; font-size: 11.5cqw; line-height: 1.05; border-radius: 7cqw; border-width: max(3px, 1cqw); }
 .btn.startover.long { font-size: 7cqw; padding: 4cqw 2cqw 4.5cqw; }
 .btn.startover:active { transform: translate(-50%, calc(-50% + 4px)); }
-.topzone { min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; }
-.topzone.intro { justify-content: flex-start; }
+/* strefa nad planszą: nagłówek (przed rundą) albo zegar + punkty + słowo (runda) – u góry, żeby nie nachodziły na pasek czasu planszy */
+.topzone { min-height: 150px; display: flex; flex-direction: column; justify-content: flex-start; }
 .underboard { min-height: 44px; display: flex; justify-content: center; align-items: center; }
 .underboard .boardlang { margin: 0; }
 

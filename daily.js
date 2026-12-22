@@ -564,8 +564,7 @@
     $("pre").hidden = state !== "intro";
     $("hudwrap").hidden = state !== "play";
     $("btn-start").hidden = state !== "intro";
-    $("boardwrap").classList.toggle("veiled", state === "intro");
-    $("pre").parentElement.classList.toggle("intro", state === "intro");   // nagłówek przed rundą u góry strefy nad planszą   // plansza lekko rozmyta do kliknięcia „Graj”
+    $("boardwrap").classList.toggle("veiled", state === "intro");   // plansza lekko rozmyta do kliknięcia „Graj”
     $("btn-finish").hidden = state !== "play";
     if (state === "play") $("intro-boardlang").hidden = true;
     $("nextclock").hidden = state === "play";   // w trakcie rundy zegar do nowej planszy rozprasza
