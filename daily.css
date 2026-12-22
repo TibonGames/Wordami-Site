@@ -479,7 +479,8 @@ body[data-skin]:not([data-skin="brand"]) .tile.blank { color: transparent; text-
 .hintlist { margin: 4px 0 6px; padding-left: 1.2em; }
 .hintlist li { margin: 4px 0; }
 /* nagłówek: kostka „W” z ikony aplikacji (Assets/Logos/Logo/Front 432.png → img/wordami-die.webp) + napis „Wordami” */
-.topbar .brand.brand-die { display: inline-flex; align-items: center; gap: 10px; padding: 0; background: none; border: 0; box-shadow: none;
+/* kostka = litera „W”, obok „ordami” – jak w logotypie */
+.topbar .brand.brand-die { display: inline-flex; align-items: center; gap: 3px; padding: 0; background: none; border: 0; box-shadow: none;
   border-radius: 0; line-height: 1; text-decoration: none; }
 .topbar .brand.brand-die img { width: 58px; height: auto; max-width: none; filter: drop-shadow(0 4px 0 var(--outline)); }
 /* napis jak w logo: Fredoka Bold (czcionka logo Wordami; SIL OFL 1.1, fonts/Fredoka-OFL.txt; źródło: github.com/google/fonts ofl/fredoka),
