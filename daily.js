@@ -958,8 +958,9 @@
     const ol = $("otherlang");
     ol.hidden = others.length === 0;
     if (others.length) {
-      ol.replaceChildren(el("p", "muted", t("otherLang")), ...others.map(l => {
-        const b = el("button", "btn secondary", BOARD_LANG_NAMES[l] || l.toUpperCase());
+      ol.replaceChildren(el("p", "small", t("otherLang")), ...others.map(l => {
+        const b = el("button", "btn mini");
+        b.append(flagImg(l), document.createTextNode(BOARD_LANG_NAMES[l] || l.toUpperCase()));
         b.type = "button";
         b.addEventListener("click", () => { friend = null; resultIsFresh = false; switchBoardLang(l); });
         return b;

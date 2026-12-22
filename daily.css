@@ -175,8 +175,12 @@ h1.title { font-size: 28px; margin: 8px 0 6px; }
 .appcard p { margin: 0 0 12px; color: var(--text); }
 .appcard .btn { min-width: 0; width: 100%; font-size: 17px; }
 .sharebox { width: 100%; min-height: 90px; margin-top: 8px; background: var(--bg); color: var(--text); border: 2px solid var(--rim); border-radius: 10px; font: inherit; font-size: 14px; }
-.otherlang { text-align: center; }
-.otherlang .btn { min-width: 0; margin: 4px; }
+/* „Zagraj też planszę dnia w innym języku” – w panelu wyniku, po separatorze, drobno */
+.otherlang { text-align: center; margin-top: 12px; padding-top: 8px; border-top: 2px solid rgba(255, 255, 255, .14); }
+.otherlang p { margin: 0 0 4px; color: var(--muted); }
+.otherlang .btn.mini { min-width: 0; margin: 2px 4px; padding: 4px 12px 5px; font-size: 13px; text-transform: none; letter-spacing: 0;
+  border-width: 2px; border-radius: 999px; border-color: rgba(255, 255, 255, .35); background: rgba(3, 20, 42, .35); box-shadow: none; text-shadow: none; }
+.otherlang .btn.mini:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .6); }
 footer .links-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 6px; }
 footer .credits { display: block; margin-top: 8px; font-size: 12px; }
 @media (max-width: 899px) {
