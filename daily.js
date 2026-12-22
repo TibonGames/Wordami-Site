@@ -15,6 +15,7 @@
   const GROUP_SEL_KEY = "wordami.daily.groupSel";   // ostatnio oglądana grupa
   const GROUP_POSTED_KEY = "wordami.daily.groupPosted";  // „<język>:<nr>” – wynik dnia już wysłany do tabel grup
   const GROUP_POLL_MS = 45000;
+  const SID_KEY = "wordami.daily.sid";             // losowy identyfikator nadawcy w linku „Udostępnij wynik” (&s=) – żeby nie porównywać się ze sobą
   const ACH_KEY = "wordami.daily.ach";              // zdobyte osiągnięcia: { id: "RRRR-MM-DD" }
   const ACH_FLAGS_KEY = "wordami.daily.achFlags";   // zdarzenia do osiągnięć: { shared, group, duelWins }
   const HIST_UNPLAYED_KEY = "wordami.daily.histUnplayed";  // „1”/„0” po zmianie przez gracza; brak = reguła domyślna
@@ -1376,20 +1377,34 @@
     n = C.sanitizeNick(n);
     return n && !C.isOffensive(n) ? n : t("anon");
   }
+  function mySid() {
+    try {
+      let v = localStorage.getItem(SID_KEY);
+      if (!/^[a-f0-9]{8}$/.test(v || "")) {
+        const a = new Uint8Array(4); crypto.getRandomValues(a);
+        v = Array.from(a, b => b.toString(16).padStart(2, "0")).join("");
+        localStorage.setItem(SID_KEY, v);
+      }
+      return v;
+    } catch (e) { return null; }
+  }
   function friendScore() {
     const key = code + ":" + today;
-    let entries = null;
+    let entries = null, sender = null;
     if (friend && friend.chain && friend.n === today && (friend.lang || code) === code) {
-      entries = friend.chain;
-      try { localStorage.setItem(CHALLENGE_KEY, JSON.stringify({ key, entries })); } catch (e) { /* brak */ }
+      entries = friend.chain; sender = friend.sender || null;
+      try { localStorage.setItem(CHALLENGE_KEY, JSON.stringify({ key, entries, sender })); } catch (e) { /* brak */ }
     } else {
       try {
         const c = JSON.parse(localStorage.getItem(CHALLENGE_KEY) || "null");
-        if (c && c.key === key && Array.isArray(c.entries)) entries = c.entries;
+        if (c && c.key === key && Array.isArray(c.entries)) { entries = c.entries; sender = c.sender || null; }
       } catch (e) { /* brak */ }
     }
     const last = entries && entries[entries.length - 1];
     if (!last) return null;
+    // własny link (ta sama przeglądarka albo ten sam pseudonim) – to nie jest wynik znajomego
+    if (sender && sender === mySid()) return null;
+    if (!sender && myNick() !== t("anon") && C.sanitizeNick(last.nick).toLowerCase() === myNick().toLowerCase()) return null;
     return { nick: C.isOffensive(last.nick) ? t("anon") : last.nick, score: last.score | 0, words: last.words | 0 };
   }
   function dayTotals() {
@@ -1422,7 +1437,8 @@
     const lines = [games.length > 1 ? t("shareHeadMulti", { count: games.length, date }) : t("shareHead", { date }),
       t("shareScore", { score: tot.score.toLocaleString(locale()), words: tp("words", tot.words) })];
     games.forEach((g, i) => lines.push(C.emojiGrid(C.heatCounts((rec.games[i] && rec.games[i].found) || [], g.lower, g.w, g.h), g.w)));
-    const url = "https://wordami.app/d/" + today + "/" + code + "?w=" + C.encodeChallenge([{ nick: myNick(), score: tot.score, words: tot.words }]);
+    const url = "https://wordami.app/d/" + today + "/" + code + "?w=" + C.encodeChallenge([{ nick: myNick(), score: tot.score, words: tot.words }]) +
+      (mySid() ? "&s=" + mySid() : "");
     lines.push(t(games.length > 1 ? "shareCtaMulti" : "shareCta", { url }));
     return lines.join("\n");
   }
@@ -1835,6 +1851,8 @@
     if (m) friend = { n: Number(m[1]), lang: m[2] || null };
     const wp = new URLSearchParams(location.search).get("w");
     if (friend && wp) friend.chain = C.decodeChallenge(wp);
+    const sp = new URLSearchParams(location.search).get("s");
+    if (friend && /^[a-f0-9]{8}$/.test(sp || "")) friend.sender = sp;
     const gm = /^\/g\/([A-Za-z0-9]{7})\/?$/.exec(location.pathname);
     if (gm && C.GROUP_CODE_RE.test(gm[1].toUpperCase())) invite = { code: gm[1].toUpperCase() };
     pruneStore();
