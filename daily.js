@@ -76,7 +76,7 @@
       shareButton: "Udostępnij wynik",
       shareText: "Mój wynik w Wordami (plansza dnia): {score} pkt, {words}. Pobijesz go na tej samej planszy? {url}",
       shareTextMulti: "Mój wynik w Wordami ({count} plansze dnia): {score} pkt, {words}. Pobijesz go na tych samych planszach? {url}",
-      copied: "Wynik z linkiem skopiowany – wklej go znajomym.",
+      copied: "Skopiowano do schowka – wklej znajomym wynik z linkiem.",
       copyFailed: "Skopiuj ten tekst i wyślij znajomym:",
       appTitle: "Masz ochotę na kolejną rundę?",
       appBody: "W aplikacji Wordami grasz bez limitu: tryby Klasyczny, Blitz, Mega i gra własna, mecze ze znajomymi, poziomy i rekordy.",
@@ -166,7 +166,7 @@
       shareButton: "Share score",
       shareText: "My Wordami score (daily board): {score} pts, {words}. Can you beat it on the same board? {url}",
       shareTextMulti: "My Wordami score ({count} daily boards): {score} pts, {words}. Can you beat it on the same boards? {url}",
-      copied: "Score and link copied – paste it to your friends.",
+      copied: "Copied to clipboard – paste your score and link to friends.",
       copyFailed: "Copy this text and send it to your friends:",
       appTitle: "Fancy another round?",
       appBody: "In the Wordami app you can play as many rounds as you like: Classic, Blitz, Mega and custom games, matches with friends, levels and records.",
@@ -1049,20 +1049,29 @@
     return t(games.length > 1 ? "shareTextMulti" : "shareText", vars);
   }
 
+  // Telefon: systemowe „Udostępnij”. Komputer (bez Androida i iOS): od razu kopia do schowka + komunikat.
+  let shareToastTimer = 0;
+  function showShareStatus(text) {
+    const status = $("share-status");
+    clearTimeout(shareToastTimer);
+    status.textContent = text;
+    status.hidden = false;
+    status.classList.remove("toast-out"); void status.offsetWidth; status.classList.add("toast");
+    shareToastTimer = setTimeout(() => status.classList.add("toast-out"), 3500);
+  }
   async function share() {
     const text = shareText();
-    const status = $("share-status"), box = $("share-box");
-    if (navigator.share) {
+    const box = $("share-box");
+    const mobile = isAndroid || isIOS;
+    if (mobile && navigator.share) {
       try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; }
     }
     try {
       await navigator.clipboard.writeText(text);
-      status.textContent = t("copied");
-      status.hidden = false;
       box.hidden = true;
+      showShareStatus(t("copied"));
     } catch (e) {
-      status.textContent = t("copyFailed");
-      status.hidden = false;
+      showShareStatus(t("copyFailed"));
       box.value = text;
       box.hidden = false;
       box.select();
