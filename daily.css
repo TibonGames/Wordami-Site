@@ -482,7 +482,9 @@ body[data-skin]:not([data-skin="brand"]) .tile.blank { color: transparent; text-
 .topbar .brand.brand-die { display: inline-flex; align-items: center; gap: 10px; padding: 0; background: none; border: 0; box-shadow: none;
   border-radius: 0; line-height: 1; text-decoration: none; }
 .topbar .brand.brand-die img { width: 58px; height: auto; max-width: none; filter: drop-shadow(0 4px 0 var(--outline)); }
-.brandtext { font: 700 36px/1 var(--game); color: #fff; letter-spacing: .5px; text-shadow: var(--outline-text); }
+/* napis jak w logo: Sour Gummy Black (SIL OFL 1.1, fonts/SourGummy-OFL.txt; z Assets/Fonts/Sour_Gummy), podzbiór tylko liter „Wordami” – 2 KB */
+@font-face { font-family: "Wordami Logo"; src: url("/fonts/SourGummy-Black-wordmark.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+.brandtext { font: 900 38px/1 "Wordami Logo", var(--game); color: #fff; letter-spacing: .3px; text-shadow: var(--outline-text); }
 .brandtext span { color: var(--orange-top); }
 .topbar .brand.brand-die:hover img { transform: rotate(-6deg); transition: transform .2s; }
-@media (max-width: 899px) { .topbar .brand.brand-die img { width: 46px; } .brandtext { font-size: 30px; } }
+@media (max-width: 899px) { .topbar .brand.brand-die img { width: 46px; } .brandtext { font-size: 32px; } }
