@@ -457,3 +457,7 @@ body[data-skin]:not([data-skin="brand"]) .tile.blank { color: transparent; text-
 #howto-panel .rules li { margin: 6px 0; }
 #howto-panel .scoringbtn { flex: 0 0 auto; }
 @media (max-width: 899px) { #howto-panel .rules { font-size: 17px; } }
+/* runda: bieżące słowo w połowie drogi między punktacją a planszą (minimalnie bliżej planszy) */
+#hudwrap:not([hidden]) { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; }
+#hudwrap .hud { align-self: center; }
+#hudwrap .current { margin: auto 0; position: relative; top: 3px; }
