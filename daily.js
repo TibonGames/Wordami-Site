@@ -917,21 +917,29 @@
     svg.setAttribute("viewBox", "0 0 " + wrap.width.toFixed(1) + " " + wrap.height.toFixed(1));
     const pts = centers();
     const f = v => v.toFixed(1);
+    // Zakręty zaokrąglone blisko środka kostki: łuk zaczyna się 30% odcinka przed literą i kończy 30% za nią
+    // (wcześniej od połowy odcinka – ślad ścinał róg zamiast przechodzić przez literę).
+    const K = 0.3;
     let d = "";
     if (pts.length === 1) d = "M" + f(pts[0][0]) + " " + f(pts[0][1]) + "l0.01 0";
     else if (pts.length > 1) {
       d = "M" + f(pts[0][0]) + " " + f(pts[0][1]);
       for (let i = 1; i < pts.length - 1; i++) {
-        const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
-        const ax = (pts[i - 1][0] + pts[i][0]) / 2, ay = (pts[i - 1][1] + pts[i][1]) / 2;
-        d += (i === 1 ? "L" + f(ax) + " " + f(ay) : "") + "Q" + f(pts[i][0]) + " " + f(pts[i][1]) + " " + f(mx) + " " + f(my);
+        const c = pts[i], a = [c[0] + (pts[i - 1][0] - c[0]) * K, c[1] + (pts[i - 1][1] - c[1]) * K],
+          b = [c[0] + (pts[i + 1][0] - c[0]) * K, c[1] + (pts[i + 1][1] - c[1]) * K];
+        d += "L" + f(a[0]) + " " + f(a[1]) + "Q" + f(c[0]) + " " + f(c[1]) + " " + f(b[0]) + " " + f(b[1]);
       }
       const p = pts[pts.length - 1];
       d += "L" + f(p[0]) + " " + f(p[1]);
     }
     const line = $("trail-line");
-    line.setAttribute("stroke-width", (wrap.width / game.w * 0.16).toFixed(1));
+    const w = wrap.width / game.w;
+    line.setAttribute("stroke-width", (w * 0.14).toFixed(1));
     line.setAttribute("d", d);
+    const glow = $("trail-glow");
+    glow.setAttribute("stroke-width", (w * 0.3).toFixed(1));
+    glow.setAttribute("d", d);
+    startSparks();
     drawCursor();
   }
   // Fioletowy odcinek od ostatniej litery do aktualnej pozycji wskaźnika (jak InputIndicatorDrawer w grze).
@@ -951,7 +959,36 @@
     for (const i of path) if (tiles[i]) tiles[i].classList.remove("on");
     path = [];
     $("trail-line").setAttribute("d", "");
+    $("trail-glow").setAttribute("d", "");
+    stopSparks();
     drawCursor();
+  }
+  // Iskry: co ~70 ms 1–2 kropki w losowym miejscu śladu unoszą się i gasną (jak cząsteczki w grze). Limit 40 naraz.
+  let sparkTimer = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function startSparks() {
+    if (sparkTimer || reduceMotion) return;
+    sparkTimer = setInterval(spawnSparks, 70);
+  }
+  function stopSparks() { clearInterval(sparkTimer); sparkTimer = 0; }
+  function spawnSparks() {
+    const line = $("trail-line"), g = $("trail-sparks");
+    if (!path.length || !game) return stopSparks();
+    let len = 0;
+    try { len = line.getTotalLength(); } catch (e) { return; }
+    const w = $("boardwrap").getBoundingClientRect().width / game.w;
+    for (let k = 0; k < 2 && g.childElementCount < 40; k++) {
+      const pt = len > 0 ? line.getPointAtLength(Math.random() * len) : centers()[0] && { x: centers()[0][0], y: centers()[0][1] };
+      if (!pt) return;
+      const c = document.createElementNS(SVG, "circle");
+      c.setAttribute("cx", pt.x.toFixed(1)); c.setAttribute("cy", pt.y.toFixed(1));
+      c.setAttribute("r", (w * (0.025 + Math.random() * 0.03)).toFixed(1));
+      c.setAttribute("class", "spark s" + (1 + Math.floor(Math.random() * 3)));
+      c.style.setProperty("--dx", ((Math.random() - 0.5) * w * 0.5).toFixed(1) + "px");
+      c.style.setProperty("--dy", (-(0.25 + Math.random() * 0.45) * w).toFixed(1) + "px");
+      c.addEventListener("animationend", () => c.remove());
+      g.appendChild(c);
+    }
   }
 
   let flashTimer = 0, plusTimer = 0;
