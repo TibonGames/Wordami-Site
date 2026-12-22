@@ -84,13 +84,11 @@
       shareHead: "Wordami – plansza dnia {date}",
       shareHeadMulti: "Wordami – {count} plansze dnia {date}",
       shareScore: "{score} pkt · {words}",
-      shareTable: "Wyzwanie: {list}",
       shareCta: "Pobijesz mój wynik na tej samej planszy? {url}",
       shareCtaMulti: "Pobijesz mój wynik na tych samych planszach? {url}",
       nickLabel: "Twój pseudonim (opcjonalnie)",
       nickPlaceholder: "np. Ola",
       anon: "Anonim",
-      challengeTitle: "Wyzwanie w linku",
       friendsTitle: "Znajomi",
       groupTitle: "Grupa dnia",
       groupIntro: "Załóż grupę dla rodziny, klasy albo pracy. Każdy, kto wejdzie z Twojego linku i zagra, trafi do wspólnej tabeli: dziś, tydzień i seria.",
@@ -123,9 +121,10 @@
       groupBadName: "Wybierz inną nazwę grupy.",
       groupBadNick: "Ten pseudonim jest niedozwolony – w tabelach pokażemy „Anonim”.",
       groupLimit: "Masz już 10 założonych grup – to limit.",
-      challengeIntro: "Wyzwanie od znajomych: {list}. Uda Ci się wygrać?",
-      challengeHint: "Udostępnij wynik – dopiszesz się do tej tabeli w linku.",
-      challengeStart: "Udostępnij wynik znajomym – zobaczą go przed swoją grą, a ich wyniki dopiszą się do wspólnej tabeli.",
+      challengeIntro: "Wynik znajomego – {nick}: {score}. Pobijesz go?",
+      challengeVs: "Ty: {me} · {nick}: {score}",
+      challengeHint: "Wyślij wynik z siatką bez spoilerów – znajomy zagra tę samą planszę i zobaczy Twoje punkty.",
+      groupIntroFriend: "{nick} i inni znajomi mogą porównywać się z Tobą codziennie: załóż grupę i wyślij im link – każdy, kto zagra, trafi do wspólnej tabeli: dziś, tydzień i seria.",
       challengeYou: "(Ty)",
       totalDays: "Rozegrane dni: {days}",
       streakFresh: "Nowa seria – Twój rekord to {days}.",
@@ -220,13 +219,11 @@
       shareHead: "Wordami – daily board {date}",
       shareHeadMulti: "Wordami – {count} daily boards {date}",
       shareScore: "{score} pts · {words}",
-      shareTable: "Challenge: {list}",
       shareCta: "Can you beat my score on the same board? {url}",
       shareCtaMulti: "Can you beat my score on the same boards? {url}",
       nickLabel: "Your nickname (optional)",
       nickPlaceholder: "e.g. Alex",
       anon: "Anonymous",
-      challengeTitle: "Challenge link",
       friendsTitle: "Friends",
       groupTitle: "Daily group",
       groupIntro: "Start a group for family, class or work. Everyone who opens your link and plays joins a shared table: today, this week and streaks.",
@@ -259,9 +256,10 @@
       groupBadName: "Please choose another group name.",
       groupBadNick: "That nickname isn't allowed – tables will show “Anonymous”.",
       groupLimit: "You already have 10 groups – that's the limit.",
-      challengeIntro: "Your friends' challenge: {list}. Can you top it?",
-      challengeHint: "Share your score – you'll be added to this table in the link.",
-      challengeStart: "Share your score with friends – they'll see it before they play, and their scores will join a shared table.",
+      challengeIntro: "Your friend's score – {nick}: {score}. Can you beat it?",
+      challengeVs: "You: {me} · {nick}: {score}",
+      challengeHint: "Send your score with a spoiler-free grid – your friend plays the same board and sees your points.",
+      groupIntroFriend: "{nick} and your other friends can compare scores with you every day: start a group and send them the link – everyone who plays joins a shared table: today, this week and streaks.",
       challengeYou: "(you)",
       totalDays: "Days played: {days}",
       streakFresh: "A fresh streak – your record is {days}.",
@@ -483,11 +481,10 @@
     $("btn-start").textContent = g === 0 ? t("startButton") : t("nextGameButton");
     const fn = $("friend-note");
     fn.hidden = !friend || g > 0;
-    const chain = activeChain();
-    if (chain.length) {
+    const fs = friendScore();
+    if (fs) {
       fn.hidden = g > 0;
-      fn.textContent = t("challengeIntro", { list: chain.slice().sort((a, b) => b.score - a.score)
-        .map(e => e.nick + " (" + t("points", { score: e.score.toLocaleString(locale()) }) + ")").join(", ") });
+      fn.textContent = t("challengeIntro", { nick: fs.nick, score: t("points", { score: fs.score.toLocaleString(locale()) }) });
     } else if (friend) fn.textContent = friend.n === today ? t("friendSame") : t("friendOther");
     if (invite && (invite.name || invite.error) && g === 0) {
       fn.hidden = false;
@@ -1157,53 +1154,48 @@
   }
 
   // ---------------- udostępnianie ----------------
-  // ---------- wyzwanie z wynikami w linku ----------
+  // ---------- wynik znajomego z linku (?w=KOD) ----------
+  // Link z „Udostępnij wynik” niesie tylko wynik osoby udostępniającej (od 2026-12-22; tabela znajomych = grupa dnia).
+  // Stare linki z łańcuchem do 8 osób: liczy się ostatni wpis – to osoba, która udostępniła.
   function myNick() {
     let n = "";
     try { n = localStorage.getItem(NICK_KEY) || ""; } catch (e) { /* brak */ }
     n = C.sanitizeNick(n);
     return n && !C.isOffensive(n) ? n : t("anon");
   }
-  // Wyniki znajomych z linku dla dzisiejszej planszy tego języka (zapamiętane, żeby przetrwały odświeżenie).
-  function activeChain() {
+  function friendScore() {
     const key = code + ":" + today;
+    let entries = null;
     if (friend && friend.chain && friend.n === today && (friend.lang || code) === code) {
-      try { localStorage.setItem(CHALLENGE_KEY, JSON.stringify({ key, entries: friend.chain })); } catch (e) { /* brak */ }
-      return friend.chain;
+      entries = friend.chain;
+      try { localStorage.setItem(CHALLENGE_KEY, JSON.stringify({ key, entries })); } catch (e) { /* brak */ }
+    } else {
+      try {
+        const c = JSON.parse(localStorage.getItem(CHALLENGE_KEY) || "null");
+        if (c && c.key === key && Array.isArray(c.entries)) entries = c.entries;
+      } catch (e) { /* brak */ }
     }
-    try {
-      const c = JSON.parse(localStorage.getItem(CHALLENGE_KEY) || "null");
-      if (c && c.key === key && Array.isArray(c.entries)) return c.entries;
-    } catch (e) { /* brak */ }
-    return [];
+    const last = entries && entries[entries.length - 1];
+    if (!last) return null;
+    return { nick: C.isOffensive(last.nick) ? t("anon") : last.nick, score: last.score | 0, words: last.words | 0 };
   }
   function dayTotals() {
     const rec = record();
     return { score: rec.games.reduce((s, st) => s + (st && st.score || 0), 0), words: rec.games.reduce((s, st) => s + ((st && st.found) || []).length, 0) };
   }
-  function rankList(chain) {
-    return chain.slice().sort((a, b) => b.score - a.score).map((e, i) => (i + 1) + ". " + e.nick + " " + e.score).join(" · ");
-  }
   function renderChallenge() {
-    const chain = activeChain();
-    // panel zawsze widoczny (tu jest „Udostępnij wynik”); tabela – tylko gdy przyszło wyzwanie z linku
-    $("challenge-hint").textContent = chain.length ? t("challengeHint") : t("challengeStart");
-    $("duel").hidden = !chain.length;
-    if (!chain.length) return;
-    const tot = dayTotals();
-    const me = { nick: myNick(), score: tot.score, words: tot.words, me: true };
-    const rows = C.mergeChallenge(chain, me).map(e => e.nick === me.nick && e.score === me.score ? Object.assign({ me: true }, e) : e)
-      .sort((a, b) => b.score - a.score);
-    $("duel").replaceChildren(...rows.map(e => {
-      const li = el("li", e.me ? "me" : "");
-      li.append(el("span", "nick", e.nick + (e.me ? " " + t("challengeYou") : "")),
-        el("span", "pts", t("points", { score: e.score.toLocaleString(locale()) }) + " · " + tp("words", e.words)));
-      return li;
-    }));
+    const fs = friendScore(), vs = $("challenge-vs");
+    vs.hidden = !fs;
+    if (fs) {
+      const tot = dayTotals(), pts = n => t("points", { score: n.toLocaleString(locale()) });
+      vs.textContent = t("challengeVs", { me: pts(tot.score), nick: fs.nick, score: pts(fs.score) });
+      vs.className = "vsline " + (tot.score > fs.score ? "win" : tot.score < fs.score ? "lose" : "");
+    }
+    $("challenge-hint").textContent = t("challengeHint");
   }
 
-  // Tekst udostępnienia: nagłówek z datą, wynik, siatka emoji bez spoilerów (ile słów przeszło przez pole), tabela wyzwania,
-  // link z wynikami (?w=KOD – znajomy zobaczy je przed grą i dopisze się, udostępniając dalej).
+  // Tekst udostępnienia: nagłówek z datą, wynik, siatka emoji bez spoilerów (ile słów przeszło przez pole),
+  // link z moim wynikiem (?w=KOD – znajomy zobaczy go przed grą i porówna po rundzie).
   function shareText() {
     const rec = record();
     const tot = dayTotals();
@@ -1211,9 +1203,7 @@
     const lines = [games.length > 1 ? t("shareHeadMulti", { count: games.length, date }) : t("shareHead", { date }),
       t("shareScore", { score: tot.score.toLocaleString(locale()), words: tp("words", tot.words) })];
     games.forEach((g, i) => lines.push(C.emojiGrid(C.heatCounts((rec.games[i] && rec.games[i].found) || [], g.lower, g.w, g.h), g.w)));
-    const chain = C.mergeChallenge(activeChain(), { nick: myNick(), score: tot.score, words: tot.words });
-    if (chain.length > 1) lines.push(t("shareTable", { list: rankList(chain) }));
-    const url = "https://wordami.app/d/" + today + "/" + code + "?w=" + C.encodeChallenge(chain);
+    const url = "https://wordami.app/d/" + today + "/" + code + "?w=" + C.encodeChallenge([{ nick: myNick(), score: tot.score, words: tot.words }]);
     lines.push(t(games.length > 1 ? "shareCtaMulti" : "shareCta", { url }));
     return lines.join("\n");
   }
@@ -1357,7 +1347,7 @@
     const ol = $("group-list");
     ol.hidden = !data;
     let hint = "";
-    if (!g) hint = t("groupIntro");
+    if (!g) { const fs = friendScore(); hint = fs ? t("groupIntroFriend", { nick: fs.nick }) : t("groupIntro"); }
     else if (data) {
       const lang = data.group.lang;
       const rows = data.members.slice().sort(groupRange === "week"
