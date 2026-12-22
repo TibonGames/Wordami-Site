@@ -476,3 +476,5 @@ body[data-skin]:not([data-skin="brand"]) .tile.blank { color: transparent; text-
 .statsviews { display: grid; }
 .statsviews > div { grid-area: 1 / 1; min-width: 0; }
 .statsviews > div.off { visibility: hidden; pointer-events: none; }
+.hintlist { margin: 4px 0 6px; padding-left: 1.2em; }
+.hintlist li { margin: 4px 0; }

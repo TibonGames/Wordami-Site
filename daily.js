@@ -147,7 +147,7 @@
       anon: "Anonim",
       friendsTitle: "Znajomi",
       groupTitle: "Grupa dnia",
-      groupIntro: "Załóż grupę dla rodziny, klasy albo pracy. Każdy, kto wejdzie z Twojego linku i zagra, trafi do wspólnej tabeli: dziś, tydzień i seria.",
+      groupIntro: "Porównuj wyniki ze znajomymi każdego dnia – bez zakładania kont!\nZałóż grupę i wyślij link – każdy, kto zagra, pojawi się we wspólnej tabeli",
       groupNamePlaceholder: "Nazwa grupy, np. Rodzina",
       groupCreate: "Załóż grupę",
       groupNew: "+ Nowa grupa",
@@ -336,7 +336,7 @@
       anon: "Anonymous",
       friendsTitle: "Friends",
       groupTitle: "Daily group",
-      groupIntro: "Start a group for family, class or work. Everyone who opens your link and plays joins a shared table: today, this week and streaks.",
+      groupIntro: "Compare scores with your friends every day – no accounts needed!\nStart a group and send the link – everyone who plays will appear in a shared table",
       groupNamePlaceholder: "Group name, e.g. Family",
       groupCreate: "Create group",
       groupNew: "+ New group",
@@ -1728,7 +1728,13 @@
       if (data.members.length < 2) hint = t("groupEmpty");
       else if (lang !== code) hint = t("groupOtherLang", { lang: BOARD_LANG_NAMES[lang] || lang.toUpperCase() });
     }
-    $("group-hint").textContent = hint;
+    // kilka linii (\n) = lista punktów, jedna linia = zwykły tekst
+    const lines = hint ? hint.split("\n") : [];
+    if (lines.length > 1) {
+      const ul = el("ul", "hintlist");
+      lines.forEach(l => ul.appendChild(el("li", "", l)));
+      $("group-hint").replaceChildren(ul);
+    } else $("group-hint").textContent = hint;
     $("group-hint").hidden = !hint;
     $("btn-group-invite").hidden = !g;
     const form = $("group-form");
