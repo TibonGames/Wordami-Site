@@ -10,6 +10,11 @@
   const BOARD_LANG_KEY = "wordami.daily.board";
   const NICK_KEY = "wordami.daily.nick";
   const CHALLENGE_KEY = "wordami.daily.challenge";  // ostatnie wyzwanie z linku: { key: "<język>:<nr>", entries }
+  const PID_KEY = "wordami.daily.pid";             // losowy identyfikator przeglądarki dla grupy dnia (bez kont)
+  const GROUPS_KEY = "wordami.daily.groups";        // grupy, do których należę: [{ code, name, lang }]
+  const GROUP_SEL_KEY = "wordami.daily.groupSel";   // ostatnio oglądana grupa
+  const GROUP_POSTED_KEY = "wordami.daily.groupPosted";  // „<język>:<nr>” – wynik dnia już wysłany do tabel grup
+  const GROUP_POLL_MS = 45000;
   const HIST_UNPLAYED_KEY = "wordami.daily.histUnplayed";  // „1”/„0” po zmianie przez gracza; brak = reguła domyślna
   const SOUND_KEY = "wordami.daily.sound";
   const TAP_HINT_KEY = "wordami.daily.tapHintNever";
@@ -82,10 +87,38 @@
       shareTable: "Wyzwanie: {list}",
       shareCta: "Pobijesz mój wynik na tej samej planszy? {url}",
       shareCtaMulti: "Pobijesz mój wynik na tych samych planszach? {url}",
-      nickLabel: "Twój podpis w wyzwaniu (opcjonalnie)",
+      nickLabel: "Twój pseudonim (opcjonalnie)",
       nickPlaceholder: "np. Ola",
       anon: "Anonim",
-      challengeTitle: "Wyzwanie znajomych",
+      challengeTitle: "Wyzwanie w linku",
+      friendsTitle: "Znajomi",
+      groupTitle: "Grupa dnia",
+      groupIntro: "Załóż grupę dla rodziny, klasy albo pracy. Każdy, kto wejdzie z Twojego linku i zagra, trafi do wspólnej tabeli: dziś, tydzień i seria.",
+      groupNamePlaceholder: "Nazwa grupy, np. Rodzina",
+      groupCreate: "Załóż grupę",
+      groupNew: "+ Nowa grupa",
+      groupInvite: "Zaproś do grupy",
+      groupLeave: "Opuść grupę",
+      groupLeaveConfirm: "Opuścić grupę „{name}”?",
+      groupKick: "Usuń z grupy",
+      groupKickConfirm: "Usunąć {nick} z grupy?",
+      groupToday: "Dziś",
+      groupWeek: "Tydzień",
+      groupNoScore: "dziś jeszcze bez wyniku",
+      groupStreak: "seria: {days}",
+      groupEmpty: "Na razie tylko Ty – zaproś znajomych.",
+      groupOtherLang: "Ta grupa porównuje wyniki z planszy {lang}.",
+      groupCreated: "Grupa założona – zaproś znajomych.",
+      groupInviteText: "Dołącz do mojej grupy „{name}” w Wordami – jedna plansza słów dziennie i wspólna tabela wyników: {url}",
+      groupInviteCopied: "Skopiowano link do grupy – wklej go znajomym.",
+      groupInvited: "Zaproszenie do grupy „{name}” – zagraj planszę dnia, a Twój wynik trafi do tabeli grupy.",
+      groupJoined: "Dołączono do grupy „{name}”.",
+      groupNotFound: "Nie znaleziono tej grupy – może została usunięta. Planszę dnia możesz zagrać i tak.",
+      groupFull: "Ta grupa jest już pełna (50 osób).",
+      groupError: "Nie udało się połączyć z serwerem grup. Spróbuj za chwilę.",
+      groupBadName: "Wybierz inną nazwę grupy.",
+      groupBadNick: "Ten pseudonim jest niedozwolony – w tabelach pokażemy „Anonim”.",
+      groupLimit: "Masz już 10 założonych grup – to limit.",
       challengeIntro: "Wyzwanie od znajomych: {list}. Uda Ci się wygrać?",
       challengeHint: "Udostępnij wynik – dopiszesz się do tej tabeli w linku.",
       challengeStart: "Udostępnij wynik znajomym – zobaczą go przed swoją grą, a ich wyniki dopiszą się do wspólnej tabeli.",
@@ -186,10 +219,38 @@
       shareTable: "Challenge: {list}",
       shareCta: "Can you beat my score on the same board? {url}",
       shareCtaMulti: "Can you beat my score on the same boards? {url}",
-      nickLabel: "Your name in the challenge (optional)",
+      nickLabel: "Your nickname (optional)",
       nickPlaceholder: "e.g. Alex",
       anon: "Anonymous",
-      challengeTitle: "Friends' challenge",
+      challengeTitle: "Challenge link",
+      friendsTitle: "Friends",
+      groupTitle: "Daily group",
+      groupIntro: "Start a group for family, class or work. Everyone who opens your link and plays joins a shared table: today, this week and streaks.",
+      groupNamePlaceholder: "Group name, e.g. Family",
+      groupCreate: "Create group",
+      groupNew: "+ New group",
+      groupInvite: "Invite to the group",
+      groupLeave: "Leave group",
+      groupLeaveConfirm: "Leave the group “{name}”?",
+      groupKick: "Remove from group",
+      groupKickConfirm: "Remove {nick} from the group?",
+      groupToday: "Today",
+      groupWeek: "This week",
+      groupNoScore: "no score yet today",
+      groupStreak: "streak: {days}",
+      groupEmpty: "Just you so far – invite your friends.",
+      groupOtherLang: "This group compares scores on the {lang} board.",
+      groupCreated: "Group created – invite your friends.",
+      groupInviteText: "Join my group “{name}” in Wordami – one word board a day and a shared score table: {url}",
+      groupInviteCopied: "Group link copied – paste it to your friends.",
+      groupInvited: "You're invited to the group “{name}” – play the daily board and your score joins the group table.",
+      groupJoined: "You joined the group “{name}”.",
+      groupNotFound: "That group wasn't found – it may have been deleted. You can still play the daily board.",
+      groupFull: "This group is already full (50 people).",
+      groupError: "Couldn't reach the group server. Please try again shortly.",
+      groupBadName: "Please choose another group name.",
+      groupBadNick: "That nickname isn't allowed – tables will show “Anonymous”.",
+      groupLimit: "You already have 10 groups – that's the limit.",
       challengeIntro: "Your friends' challenge: {list}. Can you top it?",
       challengeHint: "Share your score – you'll be added to this table in the link.",
       challengeStart: "Share your score with friends – they'll see it before they play, and their scores will join a shared table.",
@@ -420,6 +481,10 @@
       fn.textContent = t("challengeIntro", { list: chain.slice().sort((a, b) => b.score - a.score)
         .map(e => e.nick + " (" + t("points", { score: e.score.toLocaleString(locale()) }) + ")").join(", ") });
     } else if (friend) fn.textContent = friend.n === today ? t("friendSame") : t("friendOther");
+    if (invite && (invite.name || invite.error) && g === 0) {
+      fn.hidden = false;
+      fn.textContent = invite.error ? t(invite.error) : t("groupInvited", { name: invite.name });
+    }
     renderBoardLang($("intro-boardlang"), g === 0 && !record().games.some(st => st && st.start));
     current = g;
     tiles = renderTiles($("board"), game, "blank");
@@ -874,6 +939,8 @@
     const streak = C.streak(store.done, today);
     renderHistory(streak);
     renderChallenge();
+    renderGroups();
+    if (animate) groupsOnResult();
     const nick = $("nick");
     nick.placeholder = t("nickPlaceholder");
     if (document.activeElement !== nick) { try { nick.value = localStorage.getItem(NICK_KEY) || ""; } catch (e) { /* brak */ } }
@@ -1086,7 +1153,8 @@
   function myNick() {
     let n = "";
     try { n = localStorage.getItem(NICK_KEY) || ""; } catch (e) { /* brak */ }
-    return C.sanitizeNick(n) || t("anon");
+    n = C.sanitizeNick(n);
+    return n && !C.isOffensive(n) ? n : t("anon");
   }
   // Wyniki znajomych z linku dla dzisiejszej planszy tego języka (zapamiętane, żeby przetrwały odświeżenie).
   function activeChain() {
@@ -1143,14 +1211,13 @@
   }
 
   // Telefon: systemowe „Udostępnij”. Komputer (bez Androida i iOS): od razu kopia do schowka + komunikat.
-  let shareToastTimer = 0;
-  function showShareStatus(text) {
-    const status = $("share-status");
-    clearTimeout(shareToastTimer);
+  function showShareStatus(text, id) {
+    const status = $(id || "share-status");
+    clearTimeout(status._toast);
     status.textContent = text;
     status.hidden = false;
     status.classList.remove("toast-out"); void status.offsetWidth; status.classList.add("toast");
-    shareToastTimer = setTimeout(() => status.classList.add("toast-out"), 3500);
+    status._toast = setTimeout(() => status.classList.add("toast-out"), 3500);
   }
   async function share() {
     const text = shareText();
@@ -1169,6 +1236,201 @@
       box.hidden = false;
       box.select();
     }
+  }
+
+  // ---------------- grupa dnia (functions/api/group.js + D1; WEB_DAILY.md §4e) ----------------
+  // Link wordami.app/g/KOD. Wynik dnia trafia na serwer tylko u osób w co najmniej jednej grupie (pid + pseudonim + wynik).
+  // Serwer niedostępny albo bez bazy → panel grupy ukryty, reszta strony działa jak wcześniej.
+  let groupApi = "unknown", groupRange = "day", groupPoll = 0, nickTimer = 0;
+  let invite = null;          // { code, name?, lang?, error? } z adresu /g/KOD
+  const groupData = {};       // kod → ostatnia odpowiedź GET
+  function myPid() {
+    try {
+      let p = localStorage.getItem(PID_KEY);
+      if (!/^[a-f0-9]{24}$/.test(p || "")) {
+        const a = new Uint8Array(12); crypto.getRandomValues(a);
+        p = Array.from(a, b => b.toString(16).padStart(2, "0")).join("");
+        localStorage.setItem(PID_KEY, p);
+      }
+      return p;
+    } catch (e) { return null; }
+  }
+  function myGroups() {
+    try { const g = JSON.parse(localStorage.getItem(GROUPS_KEY) || "[]"); return Array.isArray(g) ? g.filter(x => x && C.GROUP_CODE_RE.test(x.code)) : []; }
+    catch (e) { return []; }
+  }
+  function saveGroups(list) { try { localStorage.setItem(GROUPS_KEY, JSON.stringify(list.slice(0, 20))); } catch (e) { /* brak */ } }
+  function addGroup(g) { saveGroups([{ code: g.code, name: g.name, lang: g.lang }].concat(myGroups().filter(x => x.code !== g.code))); selectGroup(g.code); }
+  function selectedGroup() {
+    const list = myGroups();
+    let sel = null;
+    try { sel = localStorage.getItem(GROUP_SEL_KEY); } catch (e) { /* brak */ }
+    return list.find(g => g.code === sel) || list[0] || null;
+  }
+  function selectGroup(c) { try { localStorage.setItem(GROUP_SEL_KEY, c); } catch (e) { /* brak */ } }
+  function nickForServer() { const n = myNick(); return n === t("anon") ? "" : n; }
+
+  async function groupCall(method, data) {
+    const ctrl = new AbortController(), tmo = setTimeout(() => ctrl.abort(), 6000);
+    try {
+      const res = method === "GET"
+        ? await fetch("/api/group?" + new URLSearchParams(data), { signal: ctrl.signal, cache: "no-store" })
+        : await fetch("/api/group", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data), signal: ctrl.signal });
+      let body = null;
+      try { body = await res.json(); } catch (e) { /* nie JSON – np. strona zamiast funkcji */ }
+      if (!body) { groupApi = "off"; return { status: 0, body: {} }; }
+      if (res.status === 503 && body.error === "no-db") groupApi = "off";
+      else groupApi = "ok";
+      return { status: res.status, body };
+    } catch (e) { return { status: 0, body: {} }; } finally { clearTimeout(tmo); }
+  }
+  function dayDone() { const rec = record(); return games.length > 0 && rec.games.length >= games.length && rec.games.every(st => st && st.done); }
+  async function postScoreIfNeeded() {
+    const key = code + ":" + today, pid = myPid();
+    if (!pid || !myGroups().length || !dayDone()) return;
+    try { if (localStorage.getItem(GROUP_POSTED_KEY) === key) return; } catch (e) { /* brak */ }
+    const tot = dayTotals();
+    const r = await groupCall("POST", { action: "score", pid, nick: nickForServer(), lang: code, day: today, score: tot.score, words: tot.words });
+    if (r.status === 200) try { localStorage.setItem(GROUP_POSTED_KEY, key); } catch (e) { /* brak */ }
+  }
+  async function refreshGroup() {
+    const g = selectedGroup();
+    if (!g || !day) { if (groupApi === "unknown") await groupCall("GET", { code: "0000000", day: today }); return renderGroups(); }
+    const r = await groupCall("GET", { code: g.code, day: today, from: C.weekStart(today, day.date), pid: myPid() || "" });
+    if (r.status === 200) {
+      groupData[g.code] = r.body;
+      if (!r.body.member || r.body.group.name !== g.name) {   // usunięty z grupy albo zmiana nazwy
+        if (!r.body.member) saveGroups(myGroups().filter(x => x.code !== g.code));
+        else saveGroups(myGroups().map(x => x.code === g.code ? Object.assign({}, x, { name: r.body.group.name }) : x));
+      }
+    } else if (r.status === 404) saveGroups(myGroups().filter(x => x.code !== g.code));
+    renderGroups();
+  }
+  async function groupsOnResult() {
+    clearInterval(groupPoll);
+    await postScoreIfNeeded();
+    await refreshGroup();
+    groupPoll = setInterval(() => { if (screen === "result" && !document.hidden && myGroups().length) refreshGroup(); }, GROUP_POLL_MS);
+  }
+
+  let groupFormOpen = false;
+  function renderGroups() {
+    const box = $("groupbox");
+    box.hidden = groupApi !== "ok";
+    if (box.hidden) return;
+    const list = myGroups(), g = selectedGroup(), data = g && groupData[g.code];
+    $("group-title").textContent = g ? g.name : t("groupTitle");
+    const tabs = $("group-tabs");
+    tabs.hidden = list.length < 2;
+    tabs.replaceChildren(...(list.length < 2 ? [] : list.map(x => {
+      const b = el("button", x.code === (g && g.code) ? "on" : "", x.name);
+      b.type = "button";
+      b.addEventListener("click", () => { selectGroup(x.code); renderGroups(); refreshGroup(); });
+      return b;
+    })));
+    $("group-range").hidden = !g;
+    for (const b of $("group-range").querySelectorAll("button")) b.classList.toggle("on", b.dataset.r === groupRange);
+    const ol = $("group-list");
+    ol.hidden = !data;
+    let hint = "";
+    if (!g) hint = t("groupIntro");
+    else if (data) {
+      const lang = data.group.lang;
+      const rows = data.members.slice().sort(groupRange === "week"
+        ? (a, b) => b.week - a.week || b.weekDays - a.weekDays
+        : (a, b) => (b.today ? b.today.score : -1) - (a.today ? a.today.score : -1));
+      ol.replaceChildren(...rows.map(m => {
+        const li = el("li", (m.me ? "me" : "") + (groupRange === "day" && !m.today ? " none" : ""));
+        const nick = (m.nick && !C.isOffensive(m.nick)) ? m.nick : t("anon");
+        li.append(el("span", "nick", nick + (m.me ? " " + t("challengeYou") : "")));
+        let pts;
+        if (groupRange === "week") pts = t("points", { score: m.week.toLocaleString(locale()) }) + " · " + tp("days", m.weekDays);
+        else pts = m.today ? t("points", { score: m.today.score.toLocaleString(locale()) }) + " · " + tp("words", m.today.words) : t("groupNoScore");
+        if (m.streak >= 2) pts += " · " + t("groupStreak", { days: tp("days", m.streak) });
+        li.append(el("span", "pts", pts));
+        if (data.group.owner && !m.me) {
+          const k = el("button", "kick", "×");
+          k.type = "button";
+          k.title = t("groupKick"); k.setAttribute("aria-label", t("groupKick") + ": " + nick);
+          k.addEventListener("click", async () => {
+            if (!window.confirm(t("groupKickConfirm", { nick }))) return;
+            await groupCall("POST", { action: "kick", pid: myPid(), code: g.code, member: m.id });
+            refreshGroup();
+          });
+          li.append(k);
+        }
+        return li;
+      }));
+      if (data.members.length < 2) hint = t("groupEmpty");
+      else if (lang !== code) hint = t("groupOtherLang", { lang: BOARD_LANG_NAMES[lang] || lang.toUpperCase() });
+    }
+    $("group-hint").textContent = hint;
+    $("group-hint").hidden = !hint;
+    $("btn-group-invite").hidden = !g;
+    const form = $("group-form");
+    form.hidden = !(!g || groupFormOpen);
+    $("group-name").placeholder = t("groupNamePlaceholder");
+    $("btn-group-new").hidden = !g || groupFormOpen;
+    $("btn-group-leave").hidden = !g;
+  }
+
+  async function createGroup(e) {
+    e.preventDefault();
+    const name = C.sanitizeGroupName($("group-name").value);
+    if (!name) { $("group-name").focus(); return; }
+    if (C.isOffensive(name)) return showShareStatus(t("groupBadName"), "group-status");
+    const pid = myPid();
+    if (!pid) return showShareStatus(t("groupError"), "group-status");
+    const r = await groupCall("POST", { action: "create", pid, nick: nickForServer(), name, lang: code });
+    if (r.status !== 200) return showShareStatus(t(r.status === 422 ? "groupBadName" : r.status === 429 ? "groupLimit" : "groupError"), "group-status");
+    $("group-name").value = "";
+    groupFormOpen = false;
+    addGroup(r.body);
+    await postScoreIfNeeded();
+    await refreshGroup();
+    showShareStatus(t("groupCreated"), "group-status");
+  }
+  async function inviteToGroup() {
+    const g = selectedGroup();
+    if (!g) return;
+    const url = "https://wordami.app/g/" + g.code;
+    const text = t("groupInviteText", { name: g.name, url });
+    if ((isAndroid || isIOS) && navigator.share) {
+      try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(text); showShareStatus(t("groupInviteCopied"), "group-status"); }
+    catch (e) { window.prompt(t("copyFailed"), url); }
+  }
+  async function leaveGroup() {
+    const g = selectedGroup();
+    if (!g || !window.confirm(t("groupLeaveConfirm", { name: g.name }))) return;
+    await groupCall("POST", { action: "leave", pid: myPid(), code: g.code });
+    saveGroups(myGroups().filter(x => x.code !== g.code));
+    delete groupData[g.code];
+    try { localStorage.removeItem(GROUP_SEL_KEY); } catch (e) { /* brak */ }
+    refreshGroup();
+  }
+  // Wejście z linku /g/KOD: odczyt grupy (nazwa, język planszy) przed wczytaniem dnia, potem dołączenie.
+  async function loadInvite() {
+    const r = await groupCall("GET", { code: invite.code, day: Math.max(1, today), pid: myPid() || "" });
+    if (r.status === 200) {
+      invite.name = r.body.group.name;
+      invite.lang = r.body.group.lang;
+      if (availableLangs().includes(invite.lang)) code = invite.lang;
+    } else if (r.status === 404 || r.status === 400) invite.error = "groupNotFound";
+    else invite.error = groupApi === "off" ? null : "groupError";
+  }
+  async function joinInvite() {
+    if (!invite || !invite.name) return;
+    const pid = myPid();
+    if (!pid) return;
+    const r = await groupCall("POST", { action: "join", pid, nick: nickForServer(), code: invite.code });
+    if (r.status === 200) {
+      addGroup(r.body);
+      try { history.replaceState(null, "", "/"); } catch (e) { /* brak */ }
+      if (screen === "result") groupsOnResult();
+    } else if (r.status === 409) invite.error = "groupFull";
+    if (screen === "game" && gameState === "intro") renderIntro();
   }
 
   // ---------------- zachęta do aplikacji ----------------
@@ -1335,6 +1597,8 @@
     if (m) friend = { n: Number(m[1]), lang: m[2] || null };
     const wp = new URLSearchParams(location.search).get("w");
     if (friend && wp) friend.chain = C.decodeChallenge(wp);
+    const gm = /^\/g\/([A-Za-z0-9]{7})\/?$/.exec(location.pathname);
+    if (gm && C.GROUP_CODE_RE.test(gm[1].toUpperCase())) invite = { code: gm[1].toUpperCase() };
     pruneStore();
     code = pickBoardLang();
     if (!code) { $("loading-text").textContent = t("noBoard"); return; }
@@ -1356,7 +1620,20 @@
     $("nick").addEventListener("input", () => {
       try { localStorage.setItem(NICK_KEY, C.sanitizeNick($("nick").value)); } catch (e) { /* tylko na tę wizytę */ }
       renderChallenge();
+      const raw = C.sanitizeNick($("nick").value);
+      if (raw && C.isOffensive(raw)) showShareStatus(t("groupBadNick"), "group-status");
+      clearTimeout(nickTimer);
+      if (myGroups().length && groupApi === "ok") nickTimer = setTimeout(async () => {
+        const pid = myPid();
+        if (pid) { await groupCall("POST", { action: "nick", pid, nick: nickForServer() }); refreshGroup(); }
+      }, 1200);
     });
+    $("group-form").addEventListener("submit", createGroup);
+    $("btn-group-invite").addEventListener("click", inviteToGroup);
+    $("btn-group-leave").addEventListener("click", leaveGroup);
+    $("btn-group-new").addEventListener("click", () => { groupFormOpen = true; renderGroups(); $("group-name").focus(); });
+    for (const b of $("group-range").querySelectorAll("button"))
+      b.addEventListener("click", () => { groupRange = b.dataset.r; renderGroups(); });
     $("hist-unplayed").addEventListener("change", () => {
       try { localStorage.setItem(HIST_UNPLAYED_KEY, $("hist-unplayed").checked ? "1" : "0"); } catch (e) { /* tylko na tę wizytę */ }
       renderHistory(C.streak(store.done, today));
@@ -1372,6 +1649,7 @@
     rerender();
     renderClock();
     setInterval(renderClock, 1000);
-    loadDay();
+    if (invite) loadInvite().then(() => { loadDay(); joinInvite(); });
+    else loadDay();
   });
 })();

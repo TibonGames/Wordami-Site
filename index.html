@@ -29,11 +29,11 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/daily.css?v=13">
+  <link rel="stylesheet" href="/daily.css?v=14">
   <script src="/i18n.js" defer></script>
-  <script src="/daily-core.js?v=13" defer></script>
+  <script src="/daily-core.js?v=14" defer></script>
   <script src="/daily/config.js" defer></script>
-  <script src="/daily.js?v=13" defer></script>
+  <script src="/daily.js?v=14" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -146,16 +146,36 @@
       </section>
     </aside>
     <aside class="col-side">
-      <!-- wyzwanie znajomych z linku (?w=KOD) – tabela bez serwera -->
+      <!-- Znajomi: pseudonim (wspólny), grupa dnia (/g/KOD – functions/api/group.js + D1) i wyzwanie z wynikami w linku (?w=KOD) -->
       <section class="panel sharepanel" id="challenge-panel">
-        <h2 data-i18n="challengeTitle">Friends' challenge</h2>
-        <ol class="duel" id="duel" hidden></ol>
-        <p class="stats small" id="challenge-hint"></p>
-        <label class="nickrow"><span data-i18n="nickLabel">Your name in the challenge (optional)</span>
+        <h2 data-i18n="friendsTitle">Friends</h2>
+        <label class="nickrow"><span data-i18n="nickLabel">Your nickname (optional)</span>
         <input type="text" id="nick" maxlength="16" autocomplete="nickname" spellcheck="false"></label>
-      <button class="btn small" type="button" id="btn-share" data-i18n="shareButton">Share score</button>
-      <p class="muted" id="share-status" hidden></p>
-      <textarea class="sharebox" id="share-box" readonly hidden></textarea>
+        <div class="groupbox" id="groupbox" hidden>
+          <h3 id="group-title" data-i18n="groupTitle">Daily group</h3>
+          <div class="seg" id="group-tabs" hidden></div>
+          <div class="seg" id="group-range" hidden>
+            <button type="button" data-r="day" data-i18n="groupToday">Today</button><button type="button" data-r="week" data-i18n="groupWeek">This week</button>
+          </div>
+          <ol class="duel grouplist" id="group-list" hidden></ol>
+          <p class="stats small" id="group-hint"></p>
+          <button class="btn small" type="button" id="btn-group-invite" data-i18n="groupInvite" hidden>Invite to the group</button>
+          <form class="groupform" id="group-form" hidden>
+            <input type="text" id="group-name" maxlength="24" spellcheck="false" autocomplete="off">
+            <button class="btn small secondary" type="submit" data-i18n="groupCreate">Create group</button>
+          </form>
+          <p class="muted" id="group-status" hidden></p>
+          <div class="grouplinks"><button type="button" class="linkbtn" id="btn-group-new" data-i18n="groupNew" hidden>+ New group</button>
+          <button type="button" class="linkbtn" id="btn-group-leave" data-i18n="groupLeave" hidden>Leave group</button></div>
+        </div>
+        <div class="linkchallenge">
+          <h3 data-i18n="challengeTitle">Challenge link</h3>
+          <ol class="duel" id="duel" hidden></ol>
+          <p class="stats small" id="challenge-hint"></p>
+          <button class="btn small" type="button" id="btn-share" data-i18n="shareButton">Share score</button>
+          <p class="muted" id="share-status" hidden></p>
+          <textarea class="sharebox" id="share-box" readonly hidden></textarea>
+        </div>
       </section>
       <section class="panel">
         <h2 data-i18n="statsTitle">A few stats about the board</h2>

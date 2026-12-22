@@ -4,3 +4,5 @@
 # Plansza dnia (Docs/AI/WEB_DAILY.md): /play – alias strony głównej; /d/<nr>/<język> – link z udostępnionego wyniku (czyta daily.js).
 /play  /  200
 /d/*  /  200
+# Grupa dnia (WEB_DAILY.md §4e): /g/KOD – zaproszenie do grupy (czyta daily.js), dane z functions/api/group.js.
+/g/*  /  200

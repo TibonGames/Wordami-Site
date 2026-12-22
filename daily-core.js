@@ -177,7 +177,29 @@
     return rows.join("\n");
   }
 
-  const api = { encodeChallenge, decodeChallenge, mergeChallenge, sanitizeNick, heatCounts, emojiGrid, CHALLENGE_MAX, keySeed, decodeWords, dayNumber, msToNextDay, pointsFor, isAdjacent, findPath, percentBelow, histogram, streak,
+  // ---------- grupa dnia (functions/api/group.js) ----------
+  // Filtr wulgaryzmów dla pseudonimów i nazw grup (widzą je inni). Kopia listy i normalizacji jest w functions/api/group.js.
+  const BAD_WORDS = ["kurw", "chuj", "huj", "pierd", "jeba", "jebi", "jebn", "pizd", "cipa", "cipk", "dziwk", "pedal", "szmat", "fiut", "kutas",
+    "cwel", "zjeb", "fuck", "shit", "cunt", "bitch", "nigg", "fagg", "whore", "slut", "rape", "nazi", "hitler", "porn"];
+  function isOffensive(text) {
+    const s = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l")
+      .replace(/0/g, "o").replace(/1|!/g, "i").replace(/3/g, "e").replace(/4|@/g, "a").replace(/5|\$/g, "s").replace(/7/g, "t")
+      .replace(/[^a-zа-яіїєґ]/g, "");
+    return BAD_WORDS.some(w => s.includes(w));
+  }
+  const GROUP_NAME_MAX = 24;
+  function sanitizeGroupName(name) {
+    return String(name || "").replace(/[\u0000-\u001f\u007f-\u009f<>{}|~]/g, "").replace(/\s+/g, " ").trim().slice(0, GROUP_NAME_MAX);
+  }
+  const GROUP_CODE_RE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{7}$/;
+  // Numer planszy, od której liczy się bieżący tydzień (poniedziałek), dla dnia n o dacie „RRRR-MM-DD”; nie mniej niż 1.
+  function weekStart(n, date) {
+    const p = String(date).split("-").map(Number);
+    const wd = new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay();
+    return Math.max(1, n - ((wd + 6) % 7));
+  }
+
+  const api = { isOffensive, sanitizeGroupName, GROUP_CODE_RE, weekStart, encodeChallenge, decodeChallenge, mergeChallenge, sanitizeNick, heatCounts, emojiGrid, CHALLENGE_MAX, keySeed, decodeWords, dayNumber, msToNextDay, pointsFor, isAdjacent, findPath, percentBelow, histogram, streak,
     validateDay, MAX_GAMES_PER_DAY, MIN_SIZE, MAX_SIZE };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.WordamiDailyCore = api;
