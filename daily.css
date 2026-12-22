@@ -478,3 +478,11 @@ body[data-skin]:not([data-skin="brand"]) .tile.blank { color: transparent; text-
 .statsviews > div.off { visibility: hidden; pointer-events: none; }
 .hintlist { margin: 4px 0 6px; padding-left: 1.2em; }
 .hintlist li { margin: 4px 0; }
+/* nagłówek: kostka „W” z ikony aplikacji (Assets/Logos/Logo/Front 432.png → img/wordami-die.webp) + napis „Wordami” */
+.topbar .brand.brand-die { display: inline-flex; align-items: center; gap: 10px; padding: 0; background: none; border: 0; box-shadow: none;
+  border-radius: 0; line-height: 1; text-decoration: none; }
+.topbar .brand.brand-die img { width: 58px; height: auto; max-width: none; filter: drop-shadow(0 4px 0 var(--outline)); }
+.brandtext { font: 700 36px/1 var(--game); color: #fff; letter-spacing: .5px; text-shadow: var(--outline-text); }
+.brandtext span { color: var(--orange-top); }
+.topbar .brand.brand-die:hover img { transform: rotate(-6deg); transition: transform .2s; }
+@media (max-width: 899px) { .topbar .brand.brand-die img { width: 46px; } .brandtext { font-size: 30px; } }
