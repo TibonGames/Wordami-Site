@@ -2321,9 +2321,9 @@
   }
 
   // ---------------- warianty wyglądu (do wyboru przez właściciela) ----------------
-  // body[data-v] = wariant bieżącego ekranu; style w daily.css („WARIANTY WYGLĄDU”). Domyślnie A; wybór z przełącznika
+  // body[data-v] = wariant bieżącego ekranu; style w daily.css („WARIANTY WYGLĄDU”). Domyślnie C (od 2026-12-22); wybór z przełącznika
   // (tylko ?debug / #debug) zapisany w localStorage tej przeglądarki. Po decyzji: zostawić wybrane style, resztę usunąć.
-  let design = { intro: "a", play: "a", result: "a", skin: "brand" };
+  let design = { intro: "c", play: "c", result: "c", skin: "brand" };   // domyślnie wariant C we wszystkich ekranach (decyzja właściciela 2026-12-22)
   try { Object.assign(design, JSON.parse(localStorage.getItem(DESIGN_KEY) || "{}")); } catch (e) { /* domyślne */ }
   function designKey() { return screen === "result" ? "result" : screen === "game" ? gameState : "intro"; }
   function applyDesign() {
