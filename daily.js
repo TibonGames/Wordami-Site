@@ -757,7 +757,7 @@
     }
   }
   function fitRings() {
-    fitRing("board-svg", "rect", 30, 2);
+    fitRing("board-svg", "rect", 17, 3);   // środek 6-px pasa ramki: promień 24 − 4 (obramowanie) − 3
   }
   function setRings(frac, warn) {
     const r = $("board-ring");
