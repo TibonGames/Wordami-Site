@@ -78,6 +78,7 @@ h1.title { font-size: 28px; margin: 8px 0 6px; }
 .btn.startover.long { font-size: 7cqw; padding: 4cqw 2cqw 4.5cqw; }
 .btn.startover:active { transform: translate(-50%, calc(-50% + 4px)); }
 .topzone { min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; }
+.topzone.intro { justify-content: flex-start; }
 .underboard { min-height: 44px; display: flex; justify-content: center; align-items: center; }
 .underboard .boardlang { margin: 0; }
 
