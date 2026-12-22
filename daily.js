@@ -1041,7 +1041,6 @@
     $("board-max").hidden = !maxPts;
     $("board-max").textContent = t("boardMax", { max: t("points", { score: nf(maxPts) }) });
     const allWords = games.flatMap(g => Array.from(g.words));
-    renderLengths($("board-lengths"), null, allWords);
     // „Twoje statystyki” → Dziś
     const betterPct = C.percentBelow(total, day.bots);
     const longestToday = found.reduce((a, w) => Array.from(w).length > Array.from(a).length ? w : a, "");

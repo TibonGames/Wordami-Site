@@ -29,11 +29,11 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/daily.css?v=20">
+  <link rel="stylesheet" href="/daily.css?v=21">
   <script src="/i18n.js" defer></script>
-  <script src="/daily-core.js?v=20" defer></script>
+  <script src="/daily-core.js?v=21" defer></script>
   <script src="/daily/config.js" defer></script>
-  <script src="/daily.js?v=20" defer></script>
+  <script src="/daily.js?v=21" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -133,8 +133,8 @@
         <svg class="hist" id="res-hist" viewBox="0 0 360 96" role="img"></svg>
         <p class="muted small" data-i18n="botsNote"></p>
       </section>
-      <!-- Twoje statystyki: seria, Dziś / Ogólne, poprzednie plansze (historia z localStorage – wordami.daily.history) -->
-      <section class="panel" id="history-panel">
+      <!-- Twoje statystyki: seria, Dziś (z garścią statystyk o planszy) / Ogólne -->
+      <section class="panel" id="mystats-panel">
         <h2 data-i18n="myStatsTitle">Your stats</h2>
         <p class="streakbig"><span class="fire" aria-hidden="true">🔥</span><span id="hist-streak"></span></p>
         <p class="stats" id="hist-best"></p>
@@ -145,16 +145,17 @@
         <div id="stats-today">
           <ul class="breakdown" id="res-breakdown" hidden></ul>
           <dl class="mystats" id="my-today"></dl>
-          <p class="stats lenhead" data-i18n="lengthsTitle">Words by length</p>
-          <table class="lengths" id="res-lengths"></table>
+          <div class="boardsec">
+            <h3 data-i18n="statsTitle">A few stats about the board</h3>
+            <p class="stats" id="board-words"></p>
+            <p class="stats" id="board-max"></p>
+            <p class="stats lenhead" data-i18n="lengthsTitle">Words by length</p>
+            <table class="lengths" id="res-lengths"></table>
+            <p class="stats" id="res-missed-title"></p>
+            <div class="missed" id="res-missed"></div>
+          </div>
         </div>
         <div id="stats-all" hidden><dl class="mystats" id="my-stats"></dl></div>
-        <div class="histbar">
-          <p class="stats histhead" data-i18n="historyPrev">Previous boards</p>
-          <label class="check"><input type="checkbox" id="hist-unplayed"><span class="box" aria-hidden="true"></span><span data-i18n="historyShowUnplayed">Show unplayed too</span></label>
-        </div>
-        <ul class="histlist" id="hist-list"></ul>
-        <div class="histdetail" id="hist-detail" hidden></div>
       </section>
     </aside>
     <aside class="col-side">
@@ -189,15 +190,14 @@
           <textarea class="sharebox" id="share-box" readonly hidden></textarea>
         </div>
       </section>
-      <!-- garść statystyk o dzisiejszej planszy (bez danych gracza poza pominiętymi słowami) -->
-      <section class="panel" id="board-panel">
-        <h2 data-i18n="statsTitle">A few stats about the board</h2>
-        <p class="stats" id="board-words"></p>
-        <p class="stats" id="board-max"></p>
-        <p class="stats lenhead" data-i18n="lengthsTitle">Words by length</p>
-        <table class="lengths" id="board-lengths"></table>
-        <p class="stats" id="res-missed-title"></p>
-        <div class="missed" id="res-missed"></div>
+      <!-- poprzednie plansze (historia z localStorage – wordami.daily.history) -->
+      <section class="panel" id="history-panel">
+        <h2 data-i18n="historyPrev">Previous boards</h2>
+        <div class="histbar">
+          <label class="check"><input type="checkbox" id="hist-unplayed"><span class="box" aria-hidden="true"></span><span data-i18n="historyShowUnplayed">Show unplayed too</span></label>
+        </div>
+        <ul class="histlist" id="hist-list"></ul>
+        <div class="histdetail" id="hist-detail" hidden></div>
       </section>
       <p class="note" id="streak-app" hidden></p>
     </aside>
