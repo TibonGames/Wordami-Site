@@ -730,11 +730,11 @@
   // Tylko z ?debug w adresie (np. https://wordami.app/?debug): przycisk kasuje zapis dzisiejszej planszy bieżącego języka
   // (wynik i dzień serii) i przeładowuje stronę. Gracze bez ?debug go nie widzą. Usunąć po testach (Docs/AI/WEB_DAILY.md §5).
   function setupDebugReset() {
-    if (!new URLSearchParams(location.search).has("debug")) return;
+    if (!new URLSearchParams(location.search).has("debug") && location.hash !== "#debug") return;
     const b = document.createElement("button");
     b.type = "button";
     b.className = "btn secondary";
-    b.style.margin = "16px auto";
+    b.style.margin = "4px auto 8px";
     b.style.display = "block";
     b.dataset.i18n = "debugReset";
     b.textContent = t("debugReset");
@@ -744,7 +744,7 @@
       saveStore();
       location.reload();
     });
-    document.querySelector("main.daily").appendChild(b);
+    document.querySelector("main.daily").prepend(b); // na górze – widoczny na każdym ekranie bez przewijania
   }
 
   // ---------------- start ----------------
